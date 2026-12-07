@@ -1,5 +1,8 @@
 const baseUrl = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
 const productionOrigin = "https://json-animation-viewer.com";
+const adsServingEnabled = process.env.ADSENSE_SERVING_ENABLED === "true";
+const editorialRoutes = new Set(["/guide", "/examples", "/methodology"]);
+const adsScriptUrl = "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
 
 function getLinkHref(html, rel, hrefLang) {
   const tags = [...html.matchAll(/<link [^>]+>/g)].map((match) => match[0]);
@@ -30,6 +33,14 @@ if (productionUrls.length === 0) {
   throw new Error("No sitemap URLs found");
 }
 
+const adsTxt = await fetch(`${baseUrl}/ads.txt`);
+const publisher = (await adsTxt.text()).match(
+  /^google\.com,\s*(pub-\d{16}),\s*DIRECT,\s*f08c47fec0942fa0\s*$/m,
+)?.[1];
+if (!adsTxt.ok || !adsTxt.headers.get("content-type")?.startsWith("text/plain") || !publisher) {
+  throw new Error("ads.txt must be a reachable plain-text file with a valid Google publisher entry");
+}
+
 const rows = [];
 const failures = [];
 
@@ -43,8 +54,10 @@ for (const productionUrl of productionUrls) {
   const expectedEnglish = `${productionOrigin}${englishPath}`;
   const expectedKorean = `${productionOrigin}${koreanPath}`;
   const normalizedPath = expectedLocale === "ko" ? path.replace(/^\/ko/, "") || "/" : path;
-  const shouldLoadAdsense = normalizedPath !== "/privacy" && normalizedPath !== "/terms";
-  const hasAdsense = html.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js");
+  const shouldLoadAdsense = adsServingEnabled &&
+    (editorialRoutes.has(normalizedPath) || normalizedPath.startsWith("/blog/"));
+  const hasAdsense = html.includes(adsScriptUrl);
+  const verificationTag = html.match(/<meta name="google-adsense-account" content="([^"]+)"/)?.[1];
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1] || "(missing)";
   const checks = {
     status: response.status === 200,
@@ -59,6 +72,7 @@ for (const productionUrl of productionUrls) {
       expectedKorean,
     ),
     adsensePolicy: shouldLoadAdsense ? hasAdsense : !hasAdsense,
+    adsenseVerification: verificationTag === `ca-${publisher}`,
   };
 
   for (const [name, passed] of Object.entries(checks)) {
@@ -87,7 +101,7 @@ if (missingResponse.status !== 404) {
   failures.push(`/route-that-must-not-exist: expected 404, got ${missingResponse.status}`);
 }
 const missingHtml = await missingResponse.text();
-if (missingHtml.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js")) {
+if (missingHtml.includes(adsScriptUrl)) {
   failures.push("/route-that-must-not-exist: advertising script");
 }
 

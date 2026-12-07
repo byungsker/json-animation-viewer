@@ -193,6 +193,11 @@ export default async function GuidePage({
             </h2>
             <ul className="list-disc pl-6 space-y-2">
               <li>
+                <Link href="/examples" className="text-blue-400 hover:underline">
+                  {t("relatedExamples")}
+                </Link>
+              </li>
+              <li>
                 <Link
                   href="/blog/what-is-lottie"
                   className="text-blue-400 hover:underline"

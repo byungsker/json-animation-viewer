@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import type { KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { SectionCard } from "@/components/analysis/SectionCard";
 import type { LottiePlayerHandle } from "./LottiePlayerStage";
@@ -30,29 +30,20 @@ export function PlayerControlsSection({
 }: PlayerControlsSectionProps) {
   const t = useTranslations("analysis.playerControls");
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName ?? "";
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
+  const handleShortcuts = (event: KeyboardEvent<HTMLDivElement>) => {
+    const player = playerHandle.current;
+    if (event.target !== event.currentTarget || !player) return;
 
-      if (e.code === "Space") {
-        e.preventDefault();
-        if (playerHandle.current?.isPaused()) {
-          playerHandle.current?.play();
-        } else {
-          playerHandle.current?.pause();
-        }
-      } else if (e.code === "ArrowLeft") {
-        e.preventDefault();
-        playerHandle.current?.stepFrame(e.shiftKey ? -10 : -1);
-      } else if (e.code === "ArrowRight") {
-        e.preventDefault();
-        playerHandle.current?.stepFrame(e.shiftKey ? 10 : 1);
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [playerHandle]);
+    if (event.code === "Space") {
+      event.preventDefault();
+      if (player.isPaused()) player.play();
+      else player.pause();
+    } else if (event.code === "ArrowLeft" || event.code === "ArrowRight") {
+      event.preventDefault();
+      const direction = event.code === "ArrowLeft" ? -1 : 1;
+      player.stepFrame(direction * (event.shiftKey ? 10 : 1));
+    }
+  };
 
   const currentSeconds =
     frameRate > 0 ? (currentFrame / frameRate).toFixed(2) : "0.00";
@@ -75,7 +66,13 @@ export function PlayerControlsSection({
       title={t("title")}
       subtitle={t("subtitle")}
     >
-      <div className="space-y-5">
+      <div
+        className="space-y-5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
+        role="group"
+        aria-label={t("shortcutLabel")}
+        tabIndex={0}
+        onKeyDown={handleShortcuts}
+      >
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"

@@ -9,6 +9,7 @@ import GoogleAdSense from "@/components/GoogleAdsense";
 import JsonLd from "../JsonLd";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { ADSENSE_CLIENT } from "@/lib/adsense-policy";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -108,6 +109,7 @@ export async function generateMetadata({
     verification: {
       google: "google720166e0719705ae",
     },
+    other: { "google-adsense-account": ADSENSE_CLIENT },
   };
 }
 
@@ -138,7 +140,7 @@ export default async function LocaleLayout({
             <Footer />
           </div>
         </NextIntlClientProvider>
-        <GoogleAdSense />
+        {process.env.ADSENSE_SERVING_ENABLED === "true" && <GoogleAdSense />}
         <JsonLd />
       </body>
     </html>

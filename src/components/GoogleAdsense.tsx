@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { isAdSenseEligiblePath } from "@/lib/adsense-policy";
+import { ADSENSE_CLIENT, isAdSenseEligiblePath } from "@/lib/adsense-policy";
 
 export const GoogleAdSense = () => {
   const pathname = usePathname();
@@ -15,7 +15,7 @@ export const GoogleAdSense = () => {
     <Script
       id="google-adsense"
       async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2826132306659672"
+      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
       crossOrigin="anonymous"
       strategy="afterInteractive"
     />

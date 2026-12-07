@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { studioContactEmail } from "@/lib/studio";
 
 export async function generateMetadata({
   params,
@@ -87,6 +88,11 @@ export default async function PrivacyPage({
             <p>{t("s4Desc1")}</p>
             <p className="mt-3">
               {t.rich("s4Desc2", {
+                dataLink: (chunks) => (
+                  <a href="https://policies.google.com/technologies/partner-sites" className="text-blue-400 hover:underline">
+                    {chunks}
+                  </a>
+                ),
                 link: (chunks) => (
                   <a
                     href="https://www.google.com/settings/ads"
@@ -144,10 +150,8 @@ export default async function PrivacyPage({
               {t.rich("s10Desc", {
                 link: (chunks) => (
                   <a
-                    href="https://github.com/byungsker/json-animation-viewer"
+                    href={`mailto:${studioContactEmail}`}
                     className="text-blue-400 hover:underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
                   >
                     {chunks}
                   </a>

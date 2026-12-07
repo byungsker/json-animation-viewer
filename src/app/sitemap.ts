@@ -20,7 +20,7 @@ type SitemapEntry = {
 const pages: SitemapEntry[] = [
   {
     path: "",
-    lastModified: "2026-07-26",
+    lastModified: "2026-12-07",
     changeFrequency: "weekly",
     priority: 1,
   },
@@ -32,7 +32,13 @@ const pages: SitemapEntry[] = [
   },
   {
     path: "/guide",
-    lastModified: "2026-07-26",
+    lastModified: "2026-12-07",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    path: "/examples",
+    lastModified: "2026-12-07",
     changeFrequency: "monthly",
     priority: 0.8,
   },
@@ -86,13 +92,13 @@ const pages: SitemapEntry[] = [
   },
   {
     path: "/privacy",
-    lastModified: "2026-07-26",
+    lastModified: "2026-12-07",
     changeFrequency: "yearly",
     priority: 0.3,
   },
   {
     path: "/terms",
-    lastModified: "2026-07-26",
+    lastModified: "2026-11-28",
     changeFrequency: "yearly",
     priority: 0.3,
   },
