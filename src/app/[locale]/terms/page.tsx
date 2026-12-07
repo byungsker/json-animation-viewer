@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { studioContactEmail } from "@/lib/studio";
 
 export async function generateMetadata({
   params,
@@ -118,10 +119,8 @@ export default async function TermsPage({
               {t.rich("s11Desc", {
                 link: (chunks) => (
                   <a
-                    href="https://github.com/byungsker/json-animation-viewer"
+                    href={`mailto:${studioContactEmail}`}
                     className="text-blue-400 hover:underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
                   >
                     {chunks}
                   </a>

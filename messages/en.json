@@ -2,7 +2,7 @@
   "analysis": {
     "metadata": {
       "title": "Animation Metadata",
-      "subtitle": "Auto-extracted facts about your Lottie file",
+      "subtitle": "Facts read from the current Lottie JSON",
       "version": "Lottie Spec",
       "dimensions": "Dimensions",
       "frameRate": "Frame Rate",
@@ -39,7 +39,7 @@
     },
     "performance": {
       "title": "Performance Score",
-      "subtitle": "Weighted signals that predict runtime cost on low-end devices",
+      "subtitle": "Static complexity signals that may correlate with runtime cost on lower-powered devices",
       "breakdownHeading": "Metric contribution",
       "metric": {
         "layerCount": "Layer count",
@@ -126,7 +126,7 @@
     },
     "compatibility": {
       "title": "Platform Compatibility",
-      "subtitle": "How this file behaves on Web, iOS, and Android Lottie runtimes",
+      "subtitle": "Static feature checks for Web, iOS, and Android",
       "officialDoc": "Airbnb docs →",
       "platforms": {
         "web": "Web",
@@ -134,7 +134,7 @@
         "android": "Android"
       },
       "levels": {
-        "supported": "Fully supported",
+        "supported": "No flagged features",
         "partial": "Partial support",
         "unsupported": "Not supported"
       },
@@ -165,7 +165,8 @@
       "segmentEnable": "Enable segment loop",
       "from": "From",
       "to": "To",
-      "shortcutsHelp": "Shortcuts — Space: play/pause, ←/→: step 1 frame, Shift+←/→: step 10 frames"
+      "shortcutsHelp": "Focus these controls to use shortcuts. Space plays or pauses. Arrow keys step 1 frame, or 10 with Shift.",
+      "shortcutLabel": "Playback keyboard shortcuts"
     },
     "background": {
       "title": "Background",
@@ -191,7 +192,7 @@
     },
     "snippets": {
       "title": "Code Snippets",
-      "subtitle": "Drop-in code for the most common Lottie runtimes",
+      "subtitle": "Starter code for common Lottie runtimes",
       "platforms": {
         "react": "React",
         "next": "Next.js",
@@ -218,7 +219,8 @@
     "guide": "Guide",
     "methodology": "Methodology",
     "faq": "FAQ",
-    "blog": "Blog"
+    "blog": "Blog",
+    "examples": "Examples"
   },
   "header": {
     "siteName": "JSON Animation Viewer"
@@ -235,17 +237,19 @@
     "blog": "Blog",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "copyright": "All rights reserved."
+    "copyright": "All rights reserved.",
+    "examples": "Examples",
+    "studioPortfolio": "Byungskerlab portfolio"
   },
   "home": {
     "title": "JSON Animation Viewer",
-    "subtitle": "Easily preview your JSON animations by dragging them here!",
+    "subtitle": "Drop a Lottie JSON file to preview it and inspect timing, layers, and compatibility.",
     "privacyNote": "Selected JSON files are parsed in your browser and are not intentionally uploaded to an application server or stored in a product database.",
     "selectFile": "Select File",
-    "dropHere": "Drag and drop your JSON here!",
+    "dropHere": "Drop a Lottie JSON file onto the preview",
     "invalidFile": "This file is valid JSON but does not contain the minimum Lottie animation structure, or its JSON syntax is invalid.",
     "readError": "The browser could not read this file. Check the file permissions and try again.",
-    "animationSize": "Animation Size(include viewport):",
+    "animationSize": "Canvas size:",
     "howItWorks": "How It Works",
     "step1Title": "Select or Drop",
     "step1Desc": "Click the \"Select File\" button or drag a .json file onto the viewer. The tool checks for a Lottie-style JSON structure; advanced features and external assets may still require platform-specific testing.",
@@ -274,7 +278,13 @@
     "learnBlogTitle": "Blog",
     "learnBlogDesc": "Tutorials and articles about Lottie animations, workflows, and best practices.",
     "learnAboutTitle": "About",
-    "learnAboutDesc": "Learn about JSON Animation Viewer, our tech stack, and why we built this tool."
+    "learnAboutDesc": "Learn about JSON Animation Viewer, our tech stack, and why we built this tool.",
+    "previewLabel": "Animation preview for {fileName}",
+    "playSample": "Play sample",
+    "pauseSample": "Pause sample",
+    "openSample": "Open sample",
+    "analysisTitle": "Animation analysis",
+    "sampleDetails": "Download the sample and see three comparisons"
   },
   "about": {
     "title": "About JSON Animation Viewer",
@@ -324,14 +334,14 @@
     "title": "How to Use JSON Animation Viewer",
     "intro": "JSON Animation Viewer previews and inspects Lottie-style JSON files in your browser without an account. The selected JSON is parsed client-side and is not intentionally uploaded to an application server. This guide explains the available controls, analysis panels, privacy boundary, and checks still required in your target runtime.",
     "step1Title": "Step 1: Open the Viewer",
-    "step1Desc": "Navigate to the <link>JSON Animation Viewer homepage</link>. You'll see a clean interface with a large drop zone in the center of the screen. The viewer is ready to accept your animation file right away. There's no login required and nothing to configure before you start.",
+    "step1Desc": "Open the <link>JSON Animation Viewer homepage</link>. It starts with the Signal Pulse sample and its analysis. Play the sample or select your own animation. No account is required.",
     "step2Title": "Step 2: Load Your Animation File",
     "step2Desc": "You have two ways to load a Lottie JSON file into the viewer:",
     "step2DragDrop": "<strong>Drag and Drop:</strong> Grab your .json file from your file explorer and drop it directly onto the viewer area. The drop zone will highlight when it detects a file being dragged over it, confirming that the viewer is ready to receive your animation.",
     "step2ClickSelect": "<strong>Click to Select:</strong> Click the \"Select File\" button to open your system's file picker. Browse to a Lottie JSON file and select it. The browser begins parsing the file after selection.",
     "step2Note": "The .json extension alone does not prove that a file is a Lottie animation. If loading fails, check its JSON syntax and expected Lottie properties such as version, dimensions, frame range, frame rate, and layers.",
     "step3Title": "Step 3: Preview Your Animation",
-    "step3Desc1": "Once your file loads, the animation starts playing automatically. You'll see it rendered in the viewport at its original dimensions. The file name appears above the animation so you can confirm you've loaded the correct file, which is especially helpful when you're working with multiple animation files during a project.",
+    "step3Desc1": "A selected file starts playing after it loads. The preview fits the available space while Canvas size reports the original dimensions. The file name below the preview tells you which file you are inspecting.",
     "step3Desc2": "The web preview uses lottie-web. It is useful for visual inspection, but it does not guarantee identical output in iOS, Android, React Native, or a production container. Test every target runtime, especially files that use masks, effects, expressions, 3D layers, or external assets.",
     "step4Title": "Step 4: Test Playback and Backgrounds",
     "step4Desc1": "Use play, pause, direction, speed, loop mode, segment, and frame controls to inspect timing. Change the background preset, custom color, or local background image to check contrast and transparency.",
@@ -359,7 +369,8 @@
     "relatedTutorial": "JSON Animation Tutorial",
     "relatedTutorialDesc": "— From After Effects to Web.",
     "relatedAbout": "About JSON Animation Viewer",
-    "relatedAboutDesc": "— Learn about our tool and technology."
+    "relatedAboutDesc": "— Learn about our tool and technology.",
+    "relatedExamples": "Download Lottie samples and reproduce three analyzer checks"
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -419,9 +430,9 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: July 26, 2026",
+    "lastUpdated": "Last updated: December 7, 2026",
     "s1Title": "1. Introduction",
-    "s1Desc": "This Privacy Policy explains how JSON Animation Viewer handles information when you use <link>json-animation-viewer.com</link>. It distinguishes the JSON file you select from ordinary website, hosting, and advertising requests.",
+    "s1Desc": "This Privacy Policy explains how byungskerlab handles information when you use JSON Animation Viewer at <link>json-animation-viewer.com</link>. It distinguishes the JSON file you select from ordinary website, hosting, and advertising requests.",
     "s2Title": "2. Data Processing",
     "s2Desc1": "<strong>The selected JSON file is parsed in your browser.</strong> The application does not intentionally upload that file to an application server or store it in a product database. If the JSON references external images, fonts, or other assets, your browser may request those resources from their referenced locations.",
     "s2Desc2": "JSON Animation Viewer is delivered through Vercel hosting and content delivery infrastructure. Page requests are therefore distinct from local JSON parsing and may include routine network information such as IP address, user agent, requested URL, timestamps, and diagnostic data handled by the provider.",
@@ -430,8 +441,8 @@
     "s3Analytics": "<strong>Hosting and diagnostic data:</strong> The hosting provider may process routine request and security logs. Google Search Console provides aggregated search-performance reporting and does not inspect the JSON file selected in the viewer.",
     "s3Cookies": "<strong>Advertising data:</strong> When Google AdSense code is active, Google and its partners may access cookies, device identifiers, IP address, and page or ad interaction data according to their policies and applicable consent choices.",
     "s4Title": "4. Advertising (Google AdSense)",
-    "s4Desc1": "The site includes Google AdSense code and may display ads when the account and placement are eligible. Google and its partners may use cookies or similar technologies for ad delivery, measurement, fraud prevention, and—where permitted—personalization.",
-    "s4Desc2": "Where consent is legally required, advertising should be activated only after the required choice is obtained through a Google-certified consent management platform. You can review or change Google advertising personalization at <link>Google Ads Settings</link>.",
+    "s4Desc1": "This site uses Google AdSense site verification. If advertising is enabled and the site and placement are eligible, Google and its partners may use cookies, web beacons, IP addresses, and other identifiers for ad delivery, measurement, fraud prevention, and personalization where permitted.",
+    "s4Desc2": "Where consent is required, the site must use a Google-certified consent management platform before enabling advertising. See <dataLink>how Google uses data from partner sites</dataLink>, or change personalization settings in <link>Google Ads Settings</link>.",
     "s5Title": "5. Third-Party Services",
     "s5Desc": "We use the following third-party services:",
     "s5Vercel": "<strong>Vercel:</strong> Hosting and content delivery",
@@ -451,13 +462,13 @@
     "s9Title": "9. Changes to This Policy",
     "s9Desc": "We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated revision date.",
     "s10Title": "10. Contact Us",
-    "s10Desc": "If you have any questions about this Privacy Policy, please contact us through our <link>GitHub repository</link>."
+    "s10Desc": "If you have questions about this Privacy Policy, please <link>email byungskerlab</link>."
   },
   "terms": {
     "title": "Terms of Service",
-    "lastUpdated": "Last updated: July 26, 2026",
+    "lastUpdated": "Last updated: November 28, 2026",
     "s1Title": "1. Acceptance of Terms",
-    "s1Desc": "By accessing and using JSON Animation Viewer (\"the Service\"), available at <link>json-animation-viewer.com</link>, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use the Service.",
+    "s1Desc": "By accessing and using JSON Animation Viewer (\"the Service\"), operated by byungskerlab at <link>json-animation-viewer.com</link>, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use the Service.",
     "s2Title": "2. Description of Service",
     "s2Desc": "JSON Animation Viewer is a browser-based application for previewing and inspecting Lottie JSON animation files. The selected JSON is parsed client-side and is not intentionally uploaded to an application server or stored in a product database. Page hosting, advertising code, and external asset references may still create network requests.",
     "s3Title": "3. Use of the Service",
@@ -467,7 +478,7 @@
     "s3Rule3": "Use automated systems or software to extract data from the Service (scraping)",
     "s3Rule4": "Upload files that contain malicious code or are designed to exploit vulnerabilities",
     "s4Title": "4. Intellectual Property",
-    "s4Desc1": "The Service, including its original content, features, and functionality, is owned by JSON Animation Viewer and is protected by international copyright and other intellectual property laws.",
+    "s4Desc1": "The Service, including its original content, features, and functionality, is owned by byungskerlab and is protected by international copyright and other intellectual property laws.",
     "s4Desc2": "You retain any rights you hold in files you select. We do not claim ownership of those files. The current file-processing boundary and its limitations are described in the Privacy Policy.",
     "s5Title": "5. Disclaimer of Warranties",
     "s5Desc": "The Service is provided \"as is\" and \"as available\" without any warranties of any kind, either express or implied, including but not limited to:",
@@ -475,7 +486,7 @@
     "s5Item2": "Warranties that the Service will be uninterrupted, error-free, or secure",
     "s5Item3": "Warranties regarding the accuracy or reliability of any results obtained through the Service",
     "s6Title": "6. Limitation of Liability",
-    "s6Desc": "In no event shall JSON Animation Viewer, its creators, or contributors be liable for any indirect, incidental, special, consequential, or punitive damages arising out of or related to your use of the Service. This includes, without limitation, damages for loss of profits, data, or other intangible losses.",
+    "s6Desc": "In no event shall byungskerlab, the Service's creators, or its contributors be liable for any indirect, incidental, special, consequential, or punitive damages arising out of or related to your use of the Service. This includes, without limitation, damages for loss of profits, data, or other intangible losses.",
     "s7Title": "7. Third-Party Content",
     "s7Desc": "The Service may contain links to third-party websites or display advertisements from third-party advertising networks. We are not responsible for the content, privacy policies, or practices of these third-party services.",
     "s8Title": "8. Modifications to Service",
@@ -485,7 +496,7 @@
     "s10Title": "10. Governing Law",
     "s10Desc": "These Terms shall be governed by and construed in accordance with the laws of the Republic of Korea, without regard to its conflict of law provisions.",
     "s11Title": "11. Contact",
-    "s11Desc": "If you have any questions about these Terms of Service, please reach out through our <link>GitHub repository</link>."
+    "s11Desc": "If you have questions about these Terms of Service, please <link>email byungskerlab</link>."
   },
   "notFound": {
     "title": "404",
@@ -548,5 +559,48 @@
       "title": "How to Create Lottie Animations: Step-by-Step - JSON Animation Viewer",
       "description": "A beginner-friendly guide to creating Lottie animations from scratch. Learn design principles, tool setup, animation techniques, export settings, and web implementation."
     }
+  },
+  "examples": {
+    "title": "Lottie JSON examples: markers, frame rate, and masks",
+    "description": "Download four original versions of Signal Pulse and compare how the same animation changes when you remove markers, use 60 fps, or add a mask.",
+    "publishedDate": "December 7, 2026",
+    "resultsTitle": "Analyzer results for the four files",
+    "resultsIntro": "Each row links to the exact JSON file used to calculate its results. Open a file in the viewer to reproduce the result. All four use the same 360 × 240 canvas, have two shape layers, and need no external assets.",
+    "resultsScope": "Bytes are measured from the published JSON files. The score describes static complexity under the viewer’s rules. Screen refresh rate, playback cost, and native app compatibility require testing in the target runtime.",
+    "columns": {
+      "file": "Download",
+      "fps": "fps",
+      "frames": "Frames",
+      "seconds": "Seconds",
+      "markers": "Markers",
+      "masks": "Masks",
+      "score": "Score / 100",
+      "bytes": "Bytes"
+    },
+    "variants": {
+      "baseline": "Baseline",
+      "markers": "No markers",
+      "frameRate": "60 fps",
+      "masks": "Ring mask"
+    },
+    "cases": {
+      "markers": {
+        "title": "Check what changes when markers are removed",
+        "steps": "Open the baseline and check the Markers row in Animation Metadata. The source marks an intro at frame 0, a loop at 15, and an outro at 75. Open No markers and look for the missing marker suggestion. Try frames 15 and 75 with either file to compare the motion.",
+        "takeaway": "Marker names can survive a timing edit even when the frame numbers change. Keep them if app code needs to jump to named segments. If the animation always plays through, removing them leaves its visuals and complexity score unchanged in this example."
+      },
+      "frameRate": {
+        "title": "Keep a three-second composition at 60 fps",
+        "steps": "Open 60 fps and compare frame rate, total frames, and duration with the baseline. The 60 fps version doubles the frame numbers of the keyframes and markers and changes the out point from 90 to 180. Compare frame 45 in the baseline with frame 90 in the 60 fps file. Both occur after 1.5 seconds.",
+        "takeaway": "Changing fr from 30 to 60 by itself would halve this file’s duration. Scale frame positions and marker lengths together when converting. The score changes under the analyzer’s frame rate rule even though the comparison uses the same number of keyframes."
+      },
+      "masks": {
+        "title": "Find the layer responsible for a cropped ring",
+        "steps": "Compare the baseline and the Ring mask file at frame 15. In the masked version the ring is clipped on its right side while the core remains intact. Open Layer Breakdown and find the mask count on Pulse Ring. The mask lives on that layer, so it leaves Pulse Core unchanged.",
+        "takeaway": "A layer can look incomplete even though each shape path is present. Check the Masks column before editing the path itself. Review how the mask renders in the exact app runtime when the clipped shape is part of the intended design."
+      }
+    },
+    "resources": "Viewer and documentation",
+    "openViewer": "Open the viewer"
   }
 }

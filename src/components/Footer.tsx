@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
@@ -7,7 +8,7 @@ export default function Footer() {
   const t = useTranslations("footer");
 
   return (
-    <footer className="w-full border-t border-gray-800 bg-gray-900 mt-auto">
+    <footer id="site-footer" className="w-full border-t border-gray-800 bg-gray-900 mt-auto">
       <div className="max-w-5xl mx-auto px-6 py-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
@@ -33,6 +34,11 @@ export default function Footer() {
               <li>
                 <Link href="/guide" className="text-gray-400 hover:text-white text-sm transition-colors">
                   {t("howToUse")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/examples" className="text-gray-400 hover:text-white text-sm transition-colors">
+                  {t("examples")}
                 </Link>
               </li>
               <li>
@@ -70,18 +76,24 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-gray-800 mt-8 pt-6 text-center">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-gray-800 pt-4">
+          <a
+            href="https://lab.byungsker.com/portfolio/#viewer-title"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("studioPortfolio")}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
+          >
+            <Image
+              src="/logo-byungskerlab-light.svg"
+              alt=""
+              width={115}
+              height={35}
+              unoptimized
+            />
+          </a>
           <p className="text-gray-500 text-xs">
-            &copy; {new Date().getFullYear()}{" "}
-            <a
-              href="https://github.com/byungsker"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-white transition-colors"
-            >
-              byungsker
-            </a>
-            . {t("copyright")}
+            &copy; {new Date().getFullYear()} byungskerlab. {t("copyright")}
           </p>
         </div>
       </div>

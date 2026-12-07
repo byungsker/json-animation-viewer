@@ -18,17 +18,20 @@ describe("normalizeContentPath", () => {
 
 describe("isAdSenseEligiblePath", () => {
   it.each([
-    "/",
-    "/about",
+    "/guide",
     "/methodology",
-    "/ko/faq",
-    "/en/blog",
+    "/ko/examples",
     "/ko/blog/lottie-vs-gif",
   ])("allows substantive content path %s", (pathname) => {
     expect(isAdSenseEligiblePath(pathname)).toBe(true);
   });
 
   it.each([
+    "/",
+    "/ko",
+    "/about",
+    "/ko/faq",
+    "/en/blog",
     "/privacy",
     "/ko/terms",
     "/not-found",

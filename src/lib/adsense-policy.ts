@@ -1,10 +1,9 @@
+export const ADSENSE_CLIENT = "ca-pub-2826132306659672";
+
 const ADSENSE_CONTENT_PATHS = new Set([
-  "/",
-  "/about",
   "/guide",
+  "/examples",
   "/methodology",
-  "/faq",
-  "/blog",
   "/blog/what-is-lottie",
   "/blog/json-animation-tutorial",
   "/blog/lottie-vs-gif",

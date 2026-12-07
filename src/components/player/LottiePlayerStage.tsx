@@ -16,6 +16,8 @@ export interface LottiePlayerHandle {
 interface LottiePlayerStageProps {
   lottie: LottiePlayer | null;
   data: LottieJson;
+  label: string;
+  autoplay: boolean;
   state: PlayerState;
   onFrame: (frame: number) => void;
   onReady: (totalFrames: number, frameRate: number) => void;
@@ -46,19 +48,11 @@ function backgroundStyle(bg: BackgroundValue): React.CSSProperties {
   return {};
 }
 
-function mapLoopMode(mode: LoopMode): { loop: boolean } {
-  switch (mode) {
-    case "loop":
-    case "pingpong":
-      return { loop: true };
-    case "once":
-      return { loop: false };
-  }
-}
-
 export function LottiePlayerStage({
   lottie,
   data,
+  label,
+  autoplay,
   state,
   onFrame,
   onReady,
@@ -68,22 +62,18 @@ export function LottiePlayerStage({
   const containerRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<AnimationItem | null>(null);
   const totalFramesRef = useRef(0);
+  const loopModeRef = useRef<LoopMode>(state.loopMode);
 
   useEffect(() => {
     if (!lottie || !containerRef.current) return;
 
-    if (animationRef.current) {
-      animationRef.current.destroy();
-      animationRef.current = null;
-    }
-
-    containerRef.current.innerHTML = "";
+    totalFramesRef.current = 0;
     const instance = lottie.loadAnimation({
       container: containerRef.current,
       renderer: "svg",
-      autoplay: true,
-      animationData: data as unknown as object,
-      ...mapLoopMode(state.loopMode),
+      autoplay,
+      animationData: structuredClone(data),
+      loop: loopModeRef.current !== "once",
     });
 
     animationRef.current = instance;
@@ -108,7 +98,7 @@ export function LottiePlayerStage({
     };
 
     const handleLoopComplete = () => {
-      if (state.loopMode === "pingpong") {
+      if (loopModeRef.current === "pingpong") {
         const current = instance.playDirection;
         instance.setDirection(current === 1 ? -1 : 1);
         instance.play();
@@ -131,11 +121,16 @@ export function LottiePlayerStage({
   }, [
     lottie,
     data,
-    state.loopMode,
+    autoplay,
     onFrame,
     onReady,
     onPlayStateChange,
   ]);
+
+  useEffect(() => {
+    loopModeRef.current = state.loopMode;
+    animationRef.current?.setLoop(state.loopMode !== "once");
+  }, [state.loopMode]);
 
   useEffect(() => {
     if (animationRef.current) {
@@ -166,7 +161,8 @@ export function LottiePlayerStage({
     handleRef,
     (): LottiePlayerHandle => ({
       play: () => {
-        animationRef.current?.play();
+        if (!animationRef.current) return;
+        animationRef.current.play();
         onPlayStateChange(true);
       },
       pause: () => {
@@ -194,9 +190,10 @@ export function LottiePlayerStage({
   return (
     <div
       ref={containerRef}
-      className="h-96 w-full rounded-lg border border-gray-700"
+      className="aspect-[3/2] w-full rounded-lg border border-gray-700"
       style={bgStyle}
       role="img"
+      aria-label={label}
     />
   );
 }

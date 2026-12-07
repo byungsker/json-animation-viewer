@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { LottiePlayer } from "lottie-web";
@@ -14,6 +15,7 @@ import { PlayerControlsSection } from "@/components/player/PlayerControlsSection
 import type { PlayerState } from "@/components/player/types";
 import type { LottieJson } from "@/lib/lottie-analyzer";
 import { isLottieJson } from "@/lib/lottie-file";
+import { pulseSample } from "@/content/pulse-sample";
 
 const DEFAULT_PLAYER_STATE: PlayerState = {
   speed: 1,
@@ -23,28 +25,30 @@ const DEFAULT_PLAYER_STATE: PlayerState = {
   background: { kind: "transparent" },
 };
 
+type AnimationFile = {
+  data: LottieJson;
+  fileName: string;
+  fileSizeBytes: number;
+};
+
 export default function Home() {
   const t = useTranslations("home");
   const [lottie, setLottie] = useState<LottiePlayer | null>(null);
-  const [animationData, setAnimationData] = useState<LottieJson | null>(null);
-  const [animationSize, setAnimationSize] = useState<{
-    width: number;
-    height: number;
-  }>({ width: 0, height: 0 });
-
-  const [fileName, setFileName] = useState<string | null>(null);
-  const [fileSizeBytes, setFileSizeBytes] = useState<number | null>(null);
+  const [file, setFile] = useState<AnimationFile>(pulseSample);
+  const { data, fileName, fileSizeBytes } = file;
+  const isSample = file === pulseSample;
   const [fileError, setFileError] = useState<string | null>(null);
   const [playerState, setPlayerState] =
     useState<PlayerState>(DEFAULT_PLAYER_STATE);
   const [currentFrame, setCurrentFrame] = useState(0);
-  const [totalFrames, setTotalFrames] = useState(0);
-  const [frameRate, setFrameRate] = useState(0);
+  const [frameCount, setFrameCount] = useState<number | null>(null);
+  const totalFrames = frameCount ?? (data.op ?? 0) - (data.ip ?? 0);
+  const frameRate = data.fr ?? 0;
   const [isPlaying, setIsPlaying] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileReaderRef = useRef<FileReader | null>(null);
   const playerHandleRef = useRef<LottiePlayerHandle | null>(null);
-  const dropZoneRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const loadLottie = async () => {
@@ -56,45 +60,46 @@ export default function Home() {
       }
     };
 
-    loadLottie();
+    void loadLottie();
+    return () => fileReaderRef.current?.abort();
   }, []);
 
-  useEffect(() => {
-    if (animationData?.w && animationData?.h) {
-      setAnimationSize({ width: animationData.w, height: animationData.h });
-    }
-  }, [animationData]);
+  const openFile = (selected: AnimationFile) => {
+    setFile(selected);
+    setPlayerState(DEFAULT_PLAYER_STATE);
+    setCurrentFrame(0);
+    setFrameCount(null);
+    setIsPlaying(false);
+  };
 
   const loadFile = (file: File) => {
     setFileError(null);
+    fileReaderRef.current?.abort();
     const reader = new FileReader();
-    reader.onload = (e) => {
+    fileReaderRef.current = reader;
+    reader.onload = () => {
       try {
-        const result = e.target?.result as string;
-        if (result) {
-          const parsedData: unknown = JSON.parse(result);
-          if (!isLottieJson(parsedData)) {
-            setFileError(t("invalidFile"));
-            return;
-          }
-          setAnimationData(parsedData);
-          setFileName(file.name);
-          setFileSizeBytes(file.size);
-          setPlayerState(DEFAULT_PLAYER_STATE);
-          setCurrentFrame(0);
+        const parsedData: unknown = JSON.parse(String(reader.result));
+        if (!isLottieJson(parsedData)) {
+          setFileError(t("invalidFile"));
+          return;
         }
-      } catch (error) {
-        console.error("Invalid JSON file", error);
+        openFile({ data: parsedData, fileName: file.name, fileSizeBytes: file.size });
+      } catch {
         setFileError(t("invalidFile"));
       }
     };
     reader.onerror = () => setFileError(t("readError"));
+    reader.onloadend = () => {
+      if (fileReaderRef.current === reader) fileReaderRef.current = null;
+    };
     reader.readAsText(file);
   };
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) loadFile(file);
+    event.target.value = "";
   };
 
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
@@ -107,11 +112,21 @@ export default function Home() {
     event.preventDefault();
   };
 
-  const handleButtonClick = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
+  const handleSampleClick = () => {
+    if (!isSample) {
+      fileReaderRef.current?.abort();
+      setFileError(null);
+      openFile(pulseSample);
+    } else if (isPlaying) {
+      playerHandleRef.current?.pause();
+    } else {
+      playerHandleRef.current?.play();
     }
   };
+
+  const handlePlayerReady = useCallback((total: number) => {
+    setFrameCount(total);
+  }, []);
 
   const updatePlayerState = (partial: Partial<PlayerState>) => {
     setPlayerState((prev) => ({ ...prev, ...partial }));
@@ -119,36 +134,40 @@ export default function Home() {
 
   return (
     <div className="flex flex-col items-center bg-gray-900">
-      <section className="flex flex-col items-center justify-center min-h-screen p-6 w-full">
-        <h1 className="text-[40px] md:text-[48px] lg:text-[72px] font-extrabold text-white mb-2 text-center">
+      <section className="flex w-full flex-col items-center px-6 py-10 sm:py-14">
+        <h1 className="mb-2 text-center text-4xl font-extrabold text-white sm:text-5xl">
           {t("title")}
         </h1>
-        <h2 className="text-[16px] md:text-[18px] lg:text-[20px] text-gray-300 mb-2 text-center">
+        <p className="mb-2 text-center text-gray-300 sm:text-lg">
           {t("subtitle")}
-        </h2>
-        <p className="text-[12px] md:text-[14px] lg:text-[16px] text-gray-400 mb-6 text-center">
+        </p>
+        <p className="mb-6 text-center text-sm text-gray-400">
           {t("privacyNote")}
         </p>
-        <label className="mb-4 w-fit text-center">
-          {fileName && (
-            <span className="mt-2 mr-2 text-gray-200">{fileName}</span>
-          )}
-          <input
-            type="file"
-            accept=".json"
-            onChange={handleFileUpload}
-            className="hidden"
-            ref={fileInputRef}
-          />
+        <input
+          type="file"
+          accept=".json"
+          onChange={handleFileUpload}
+          className="hidden"
+          ref={fileInputRef}
+        />
+        <div className="mb-5 flex flex-wrap justify-center gap-3">
           <button
-            className="relative bg-opacity-30 bg-gray-800 text-white px-[48px] py-3 rounded-lg shadow-md hover:bg-opacity-50 transition-all w-full md:w-auto backdrop-blur-md border border-gray-700 overflow-hidden cursor-pointer hover:bg-gray-900"
-            onClick={handleButtonClick}
-            aria-label={t("selectFile")}
+            type="button"
+            className="cursor-pointer rounded-lg border border-blue-300/30 bg-blue-600 px-6 py-3 font-medium text-white transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+            onClick={() => fileInputRef.current?.click()}
           >
             {t("selectFile")}
-            <span className="absolute inset-0 w-full h-full border-2 border-transparent rounded-lg animate-pulse"></span>
           </button>
-        </label>
+          <button
+            type="button"
+            className="cursor-pointer rounded-lg border border-gray-700 px-6 py-3 text-gray-200 transition-colors hover:border-gray-500 hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:cursor-wait disabled:opacity-60"
+            onClick={handleSampleClick}
+            disabled={isSample && frameCount === null}
+          >
+            {isSample ? t(isPlaying ? "pauseSample" : "playSample") : t("openSample")}
+          </button>
+        </div>
         {fileError ? (
           <p
             className="mb-4 max-w-md rounded-md border border-red-500/40 bg-red-950/40 px-4 py-3 text-center text-sm text-red-200"
@@ -158,68 +177,77 @@ export default function Home() {
           </p>
         ) : null}
 
-        {!animationData ? (
-          <div
-            ref={dropZoneRef}
-            className="border border-gray-700 w-full max-w-md h-96 flex items-center justify-center mb-8 bg-gray-800 rounded-lg shadow-lg"
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-            aria-label={t("dropHere")}
-            role="region"
-          >
-            <p className="text-gray-400">{t("dropHere")}</p>
-          </div>
-        ) : lottie ? (
-          <div className="w-full max-w-md">
-            <LottiePlayerStage
-              lottie={lottie}
-              data={animationData}
-              state={playerState}
-              onFrame={setCurrentFrame}
-              onReady={(total, fr) => {
-                setTotalFrames(total);
-                setFrameRate(fr);
-              }}
-              onPlayStateChange={setIsPlaying}
-              handleRef={playerHandleRef}
+        <div
+          className="relative w-full max-w-md"
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          aria-label={t("dropHere")}
+          role="region"
+        >
+          <LottiePlayerStage
+            lottie={lottie}
+            data={data}
+            label={t("previewLabel", { fileName })}
+            autoplay={!isSample}
+            state={playerState}
+            onFrame={setCurrentFrame}
+            onReady={handlePlayerReady}
+            onPlayStateChange={setIsPlaying}
+            handleRef={playerHandleRef}
+          />
+          {isSample && frameCount === null && (
+            <Image
+              src="/lottie-samples/signal-pulse-poster.png"
+              alt=""
+              fill
+              sizes="(max-width: 496px) 90vw, 448px"
+              unoptimized
+              className="pointer-events-none object-contain"
             />
-          </div>
-        ) : null}
+          )}
+        </div>
 
-        <div className="mt-4">
-          <p className="animation-size text-gray-300">
-            {t("animationSize")} {animationSize.width} x{" "}
-            {animationSize.height}
+        <div className="mt-3 w-full max-w-md text-center">
+          <p className="break-all text-sm font-medium text-gray-200">{fileName}</p>
+          <p className="animation-size mt-1 text-sm text-gray-400">
+            {t("animationSize")} {data.w} x {data.h}
           </p>
+          {isSample && (
+            <p className="mt-3 text-sm">
+              <Link href="/examples" className="text-blue-300 underline underline-offset-4 hover:text-blue-200">
+                {t("sampleDetails")}
+              </Link>
+            </p>
+          )}
         </div>
       </section>
 
-      {animationData && fileName ? (
-        <section className="w-full max-w-5xl mx-auto px-6 pb-16">
-          <div className="flex flex-col gap-4">
-            <PlayerControlsSection
-              state={playerState}
-              onChange={updatePlayerState}
-              playerHandle={playerHandleRef}
-              currentFrame={currentFrame}
-              totalFrames={totalFrames}
-              frameRate={frameRate}
-              isPlaying={isPlaying}
-            />
-            <BackgroundSection
-              value={playerState.background}
-              onChange={(background) => updatePlayerState({ background })}
-            />
-          </div>
-          <div className="mt-4">
-            <AnalysisResult
-              data={animationData}
-              fileSizeBytes={fileSizeBytes}
-              fileName={fileName}
-            />
-          </div>
-        </section>
-      ) : null}
+      <section className="w-full max-w-5xl mx-auto px-6 pb-16">
+        <h2 className="mb-5 text-2xl font-semibold text-white">{t("analysisTitle")}</h2>
+        <div className="flex flex-col gap-4">
+          <PlayerControlsSection
+            state={playerState}
+            onChange={updatePlayerState}
+            playerHandle={playerHandleRef}
+            currentFrame={currentFrame}
+            totalFrames={totalFrames}
+            frameRate={frameRate}
+            isPlaying={isPlaying}
+          />
+          <BackgroundSection
+            value={playerState.background}
+            onChange={(background) => updatePlayerState({ background })}
+          />
+        </div>
+        <div className="mt-4">
+          <AnalysisResult
+            key={fileName}
+            data={data}
+            fileSizeBytes={fileSizeBytes}
+            fileName={fileName}
+          />
+        </div>
+      </section>
 
       <section className="w-full max-w-5xl mx-auto px-6 py-16">
         <h2 className="text-3xl font-bold text-white text-center mb-12">
