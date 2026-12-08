@@ -5,6 +5,7 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 
 const measurementId = "G-R4W1QHN9NR";
+const productionHostnames = new Set(["json-animation-viewer.com", "www.json-animation-viewer.com"]);
 
 function getPageReferrer(previousPathname: string | null) {
   if (previousPathname) {
@@ -27,11 +28,16 @@ declare global {
 
 export default function GoogleAnalytics() {
   const pathname = usePathname();
+  const [isProductionHost, setIsProductionHost] = useState(false);
   const [scriptReady, setScriptReady] = useState(false);
   const previousPathname = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!scriptReady || !window.gtag || previousPathname.current === pathname) {
+    setIsProductionHost(productionHostnames.has(window.location.hostname));
+  }, []);
+
+  useEffect(() => {
+    if (!isProductionHost || !scriptReady || !window.gtag || previousPathname.current === pathname) {
       return;
     }
 
@@ -52,7 +58,9 @@ export default function GoogleAnalytics() {
       page_path: pathname,
       page_referrer: pageReferrer,
     });
-  }, [pathname, scriptReady]);
+  }, [isProductionHost, pathname, scriptReady]);
+
+  if (!isProductionHost) return null;
 
   return (
     <>
