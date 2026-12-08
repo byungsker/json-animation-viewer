@@ -114,6 +114,7 @@ export default async function PrivacyPage({
               <li>{t.rich("s5Vercel", { strong: (chunks) => <strong className="text-white">{chunks}</strong> })}</li>
               <li>{t.rich("s5Adsense", { strong: (chunks) => <strong className="text-white">{chunks}</strong> })}</li>
               <li>{t.rich("s5SearchConsole", { strong: (chunks) => <strong className="text-white">{chunks}</strong> })}</li>
+              <li>{t.rich("s5Analytics", { strong: (chunks) => <strong className="text-white">{chunks}</strong> })}</li>
             </ul>
             <p className="mt-3">{t("s5Note")}</p>
           </section>

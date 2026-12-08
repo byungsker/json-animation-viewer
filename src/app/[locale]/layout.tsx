@@ -6,6 +6,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import GoogleAdSense from "@/components/GoogleAdsense";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import JsonLd from "../JsonLd";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -141,6 +142,7 @@ export default async function LocaleLayout({
           </div>
         </NextIntlClientProvider>
         {process.env.ADSENSE_SERVING_ENABLED === "true" && <GoogleAdSense />}
+        <GoogleAnalytics />
         <JsonLd />
       </body>
     </html>
