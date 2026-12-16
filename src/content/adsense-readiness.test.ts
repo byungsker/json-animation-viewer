@@ -42,4 +42,24 @@ describe("AdSense content readiness copy", () => {
       expect(report.performance.score).toBeLessThan(baseline.performance.score);
     }
   });
+
+  it("reproduces the 30-to-60 fps duration regression in the published fixture", () => {
+    const raw = readFileSync(
+      new URL("../../public/lottie-samples/signal-pulse-60fps-mismatch.json", import.meta.url)
+    );
+    const animation: unknown = JSON.parse(raw.toString("utf8"));
+    if (!isLottieJson(animation)) throw new Error("Invalid frame-rate mismatch sample");
+
+    expect(sampleSizeBytes(animation)).toBe(9106);
+    expect(raw.byteLength).toBe(9106);
+    expect(analyzeLottie(animation)).toMatchObject({
+      metadata: {
+        frameRate: 60,
+        totalFrames: 90,
+        durationSeconds: 1.5,
+        markerCount: 3,
+      },
+      performance: { score: 97 },
+    });
+  });
 });

@@ -30,6 +30,14 @@ export default async function BlogPage({
   const t = await getTranslations("blog");
   const tc = await getTranslations("common");
   const posts = BLOG_SLUGS.map((slug) => getBlogPost(slug, locale));
+  const dateLocale = locale === "ko" ? "ko-KR" : "en-US";
+  const formatDate = (value: string) =>
+    new Intl.DateTimeFormat(dateLocale, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "Asia/Seoul",
+    }).format(new Date(value));
 
   return (
     <div className="min-h-screen bg-gray-900">
@@ -59,11 +67,12 @@ export default async function BlogPage({
             >
               <time
                 className="text-sm text-gray-500 block mb-2"
-                dateTime="2026-07-26"
+                dateTime={post.datePublished}
               >
-                {locale === "ko"
-                  ? "최초 게시 2026-02-23 · 검토 2026-07-26"
-                  : "Published 2026-02-23 · reviewed 2026-07-26"}
+                {locale === "ko" ? "최초 게시" : "Published"} {formatDate(post.datePublished)}
+                {post.dateModified !== post.datePublished
+                  ? ` · ${locale === "ko" ? "수정" : "Updated"} ${formatDate(post.dateModified)}`
+                  : ""}
               </time>
               <h2 className="text-xl font-semibold mb-2">
                 <Link

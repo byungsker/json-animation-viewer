@@ -7,12 +7,14 @@ import { isLottieJson } from "@/lib/lottie-file";
 import ExampleLab, { type ExampleVariant } from "./ExampleLab";
 import unmarked from "../../../../public/lottie-samples/signal-pulse-unmarked.json";
 import highFrameRate from "../../../../public/lottie-samples/signal-pulse-60fps.json";
+import frameRateMismatch from "../../../../public/lottie-samples/signal-pulse-60fps-mismatch.json";
 import masked from "../../../../public/lottie-samples/signal-pulse-masked.json";
 
 const variants = [
   { id: "baseline", fileName: pulseSample.fileName, data: pulseSample.data },
   { id: "markers", fileName: "signal-pulse-unmarked.json", data: unmarked },
   { id: "frameRate", fileName: "signal-pulse-60fps.json", data: highFrameRate },
+  { id: "frameRateMismatch", fileName: "signal-pulse-60fps-mismatch.json", data: frameRateMismatch },
   { id: "masks", fileName: "signal-pulse-masked.json", data: masked },
 ] as const;
 
@@ -78,7 +80,7 @@ export default async function ExamplesPage({ params }: ExamplesPageProps) {
       ]} />
       <h1 className="mb-4 text-3xl font-bold text-white sm:text-4xl">{t("title")}</h1>
       <p className="mb-3 text-sm text-gray-400">
-        byungskerlab · <time dateTime="2026-12-07">{t("publishedDate")}</time>
+        byungskerlab · <time dateTime="2026-12-17">{t("publishedDate")}</time>
       </p>
       <p className="max-w-3xl text-lg leading-relaxed">{t("description")}</p>
 
@@ -131,11 +133,16 @@ export default async function ExamplesPage({ params }: ExamplesPageProps) {
         <p className="mt-3 text-sm leading-relaxed text-gray-400">{t("resultsScope")}</p>
       </section>
 
-      {(["markers", "frameRate", "masks"] as const).map((id) => (
+      {(["markers", "frameRate", "frameRateMismatch", "masks"] as const).map((id) => (
         <section key={id} id={id} className="mt-10 scroll-mt-6 border-t border-gray-800 pt-7">
           <h2 className="mb-3 text-xl font-semibold text-white">{t(`cases.${id}.title`)}</h2>
           <p className="max-w-3xl leading-relaxed">{t(`cases.${id}.steps`)}</p>
           <p className="mt-3 max-w-3xl leading-relaxed">{t(`cases.${id}.takeaway`)}</p>
+          {id === "frameRateMismatch" ? (
+            <Link href="/blog/lottie-frame-rate-case" className="mt-3 inline-block text-sm text-blue-300 underline underline-offset-4 hover:text-blue-200">
+              {t("cases.frameRateMismatch.readCase")}
+            </Link>
+          ) : null}
         </section>
       ))}
 

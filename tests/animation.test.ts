@@ -24,8 +24,8 @@ test("initial English and Korean results are visible with JavaScript disabled", 
   const page = await context.newPage();
   try {
     for (const [route, details, labTitle, metadataTitle, firstVariant] of [
-      ["/", "Download the sample and see three comparisons", "Explore and analyze each animation", "Animation Metadata", "Baseline"],
-      ["/ko", "샘플 다운로드와 비교 실험 3가지", "애니메이션을 직접 재생하고 분석하기", "애니메이션 메타데이터", "기준 파일"],
+      ["/", "Download the sample and see four comparisons", "Explore and analyze each animation", "Animation Metadata", "Baseline"],
+      ["/ko", "샘플 다운로드와 비교 실험 4가지", "애니메이션을 직접 재생하고 분석하기", "애니메이션 메타데이터", "기준 파일"],
     ]) {
       await page.goto(new URL(route, baseUrl).href);
       await expect(page.locator("main h1")).toBeVisible();
@@ -40,7 +40,7 @@ test("initial English and Korean results are visible with JavaScript disabled", 
       await expect(page.getByRole("tab", { name: firstVariant })).toHaveAttribute("aria-selected", "true");
       const resultsTable = page.locator('section[aria-labelledby="results"]').getByRole("table");
       await expect(resultsTable).toBeVisible();
-      await expect(resultsTable.getByRole("row")).toHaveCount(5);
+      await expect(resultsTable.getByRole("row")).toHaveCount(6);
       const sampleLink = page.locator('a[download="signal-pulse-masked.json"]');
       const fileHref = await sampleLink.getAttribute("href");
       expect(fileHref).toBe("/lottie-samples/signal-pulse-masked.json");
@@ -77,6 +77,31 @@ test("the examples lab previews and analyzes the selected JSON variant", async (
   await page.getByRole("tab", { name: "Ring mask" }).click();
   await expect(page.getByRole("tabpanel").getByRole("img", { name: "Ring mask: signal-pulse-masked.json" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("reproduces the frame-rate regression and keeps the old article URL redirected", async ({ page }) => {
+  await page.goto(new URL("/examples", baseUrl).href);
+
+  const mismatchTab = page.getByRole("tab", { name: "60 fps, timing mismatch" });
+  await mismatchTab.click();
+  await expect(mismatchTab).toHaveAttribute("aria-selected", "true");
+  const selectedPanel = page.getByRole("tabpanel");
+  await expect(selectedPanel.getByText("signal-pulse-60fps-mismatch.json", { exact: true })).toBeVisible();
+  await expect(selectedPanel.locator("#analysis-metadata")).toContainText("1.50s");
+
+  const mismatchDownload = page.locator('section[aria-labelledby="results"] a[download="signal-pulse-60fps-mismatch.json"]');
+  const mismatchHref = await mismatchDownload.getAttribute("href");
+  expect(mismatchHref).toBe("/lottie-samples/signal-pulse-60fps-mismatch.json");
+  const mismatchResponse = await page.request.get(new URL(mismatchHref ?? "", baseUrl).href);
+  expect(mismatchResponse.ok()).toBeTruthy();
+  expect(await mismatchResponse.json()).toMatchObject({ fr: 60, ip: 0, op: 90 });
+
+  await page.getByRole("link", { name: "Read the full frame-rate case study" }).click();
+  await expect(page.locator("main h1")).toContainText("frame-rate bug");
+
+  await page.goto(new URL("/ko/blog/how-to-create-lottie-animation", baseUrl).href);
+  await expect(page).toHaveURL(/\/ko\/blog\/json-animation-tutorial$/);
+  await expect(page.locator("main h1")).toContainText("워크플로우");
 });
 
 test("plays the sample, accepts a masked file, and restores the sample on mobile", async ({ page }) => {

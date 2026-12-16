@@ -1,17 +1,30 @@
-export const BLOG_PUBLISHED_AT = "2026-02-23T00:00:00+09:00";
-export const BLOG_MODIFIED_AT = "2026-07-26T00:00:00+09:00";
-
 export type BlogLocale = "en" | "ko";
+
+export interface BlogLink {
+  label: string;
+  href: string;
+  download?: boolean;
+}
+
+export interface BlogComparison {
+  caption: string;
+  columns: string[];
+  rows: { label: string; values: string[] }[];
+}
 
 export interface BlogSection {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
   note?: string;
+  links?: BlogLink[];
+  comparison?: BlogComparison;
 }
 
 export interface BlogPost {
   slug: string;
+  datePublished: string;
+  dateModified: string;
   title: string;
   description: string;
   summary: string;
@@ -19,7 +32,31 @@ export interface BlogPost {
   related: string[];
 }
 
-type LocalizedPost = Record<BlogLocale, Omit<BlogPost, "slug">>;
+type BlogPostContent = Omit<BlogPost, "slug" | "datePublished" | "dateModified">;
+type LocalizedPost = Record<BlogLocale, BlogPostContent>;
+
+const postDates: Record<string, { published: string; modified: string }> = {
+  "what-is-lottie": {
+    published: "2026-02-23T00:00:00+09:00",
+    modified: "2026-07-26T00:00:00+09:00",
+  },
+  "json-animation-tutorial": {
+    published: "2026-02-23T00:00:00+09:00",
+    modified: "2026-12-17T00:00:00+09:00",
+  },
+  "lottie-vs-gif": {
+    published: "2026-02-23T00:00:00+09:00",
+    modified: "2026-07-26T00:00:00+09:00",
+  },
+  "best-lottie-resources": {
+    published: "2026-02-23T00:00:00+09:00",
+    modified: "2026-07-26T00:00:00+09:00",
+  },
+  "lottie-frame-rate-case": {
+    published: "2026-12-17T00:00:00+09:00",
+    modified: "2026-12-17T00:00:00+09:00",
+  },
+};
 
 const posts: Record<string, LocalizedPost> = {
   "what-is-lottie": {
@@ -128,98 +165,122 @@ const posts: Record<string, LocalizedPost> = {
   },
   "json-animation-tutorial": {
     en: {
-      title: "JSON Animation Tutorial: From Export to Verified Integration",
+      title: "Lottie Animation Workflow: From Composition to Verified Integration",
       description:
-        "A practical Lottie workflow covering export, browser inspection, compatibility review, snippets, and target-runtime verification.",
+        "A practical Lottie workflow from motion planning and After Effects composition through JSON export, browser inspection, app integration, and target-runtime verification.",
       summary:
-        "A reliable workflow does not end when Bodymovin creates a JSON file. The export must be inspected, tested against platform-sensitive features, integrated with explicit lifecycle behavior, and measured in the target app.",
+        "A production-ready animation starts with the state it needs to communicate. Plan its runtime contract, build an inspectable composition, export reproducibly, inspect the JSON, and measure the final experience in the target app.",
       sections: [
         {
-          heading: "1. Define the runtime contract before export",
+          heading: "1. Define the motion and runtime contract",
           paragraphs: [
-            "Write down the target platforms, player libraries, container aspect ratio, background, loop mode, interaction, reduced-motion fallback, and asset-loading policy. These constraints decide which After Effects features are safe and how the file should be packaged.",
+            "Start with the user-facing purpose of the motion and the state it communicates. Then record target platforms and player versions, container ratio, background, duration, loop mode, trigger, reduced-motion behavior, static fallback, and asset-loading policy. These decisions constrain the After Effects features you can safely use.",
           ],
           bullets: [
-            "Choose a frame rate that matches the motion need instead of copying a composition default.",
-            "Name layers and markers for the states developers must control.",
-            "Prefer vector shapes when practical; document every required raster asset and font.",
-            "Avoid assuming that an expression or effect supported on web is supported on mobile.",
+            "Set a frame-rate and file-size budget that you can check in the exported JSON and target app.",
+            "Keep meaning available without motion and avoid delaying task completion.",
+            "Prefer vector shapes when they fit, and list every required raster image and font.",
+            "Check target-player support before relying on expressions or effects.",
           ],
         },
         {
-          heading: "2. Export and inspect the JSON",
+          heading: "2. Build a composition that can be reviewed",
           paragraphs: [
-            "Export with Bodymovin or another Lottie-compatible tool, then keep the original composition, exporter version, and settings with the artifact. Load the JSON into the viewer and compare dimensions, duration, layer count, asset count, markers, and file size with the handoff contract.",
-            "Use the layer tree to find unnamed layers, unexpected hidden layers, masks, effects, 3D flags, and parent relationships. If the file fails minimum validation, first check JSON syntax and the required composition fields rather than renaming an arbitrary JSON file.",
-          ],
-        },
-        {
-          heading: "3. Interpret suggestions as review prompts",
-          paragraphs: [
-            "The analyzer can flag embedded images, expressions, duplicate shape paths, dense keyframes, oversized images, hidden layers, and missing markers. A flag is not proof that the animation is wrong. It identifies a property that can affect file size, maintainability, compatibility, or runtime work.",
+            "Use clear layer names, simple parent relationships, and markers for segments that app code needs to control. Remove unused hidden layers. Keep the original composition with the export so visual changes can be made at the source instead of patching generated JSON by hand.",
+            "Review masks, mattes, blend modes, effects, expressions, 3D layers, text, and gradients against the support matrix for each target player. Redesign or bake unsupported features, then compare the visual result with the source composition.",
           ],
           bullets: [
-            "Follow the related-layer link and confirm the finding in the source composition.",
-            "Change one export decision at a time and compare metadata after each export.",
-            "Use the documented score breakdown; do not treat a grade as a device benchmark.",
+            "Name layers and markers for the states developers need to control.",
+            "Retain markers when runtime code depends on their names.",
+            "Document external asset paths and verify them from the deployed location.",
           ],
         },
         {
-          heading: "4. Integrate, measure, and add fallbacks",
+          heading: "3. Export reproducibly and inspect the JSON",
           paragraphs: [
-            "Copy the relevant starter snippet, then replace the placeholder asset path and adapt lifecycle behavior, error handling, accessibility, and framework conventions. Test initialization and cleanup during navigation so player instances do not leak.",
-            "Measure download, parse, first-frame, memory, and frame behavior in the real container. Test missing assets and unsupported features. Provide a static or reduced-motion alternative when motion is non-essential or the user requests less motion.",
+            "Export with Bodymovin or another Lottie-compatible tool. Record exporter version and settings, source revision, and asset policy. Load the file into JSON Animation Viewer and compare its dimensions, frame range, duration, layers, assets, markers, and byte size with the handoff contract.",
+            "Use the playback panel to inspect visible timing and clipping. The layer tree can reveal hidden layers, masks, effects, 3D flags, and parent relationships. If minimum structure validation fails, check JSON syntax and required composition fields first.",
+          ],
+          bullets: [
+            "Change one export setting at a time and compare the resulting measurements.",
+            "Treat analyzer suggestions as review prompts, then confirm each finding in the source.",
+            "Read the score breakdown as a static heuristic, not as an FPS or memory benchmark.",
+          ],
+        },
+        {
+          heading: "4. Integrate and verify the actual experience",
+          paragraphs: [
+            "Use the starter snippet for the chosen framework, then supply the correct asset path and adapt lifecycle behavior, error handling, and accessibility. Verify initialization and cleanup remain paired when users navigate between screens.",
+            "On representative target devices, measure download, parse, first frame, sustained playback, memory, and cleanup. Test slow networks, missing assets, light and dark backgrounds, different container sizes, and reduced-motion settings. A browser render alone cannot confirm native behavior.",
+          ],
+          bullets: [
+            "Compare the deployed render against an approved visual reference.",
+            "Provide equivalent text or state feedback when animation communicates meaning.",
+            "Document known runtime differences and the fallback.",
+            "Keep the source composition, exported JSON, measurements, and test environment together.",
           ],
         },
       ],
-      related: ["what-is-lottie", "how-to-create-lottie-animation"],
+      related: ["what-is-lottie", "lottie-frame-rate-case"],
     },
     ko: {
-      title: "JSON 애니메이션 튜토리얼: 내보내기부터 검증된 통합까지",
+      title: "롯티 애니메이션 워크플로우: 컴포지션부터 검증된 통합까지",
       description:
-        "롯티 내보내기, 브라우저 점검, 호환성 검토, 코드 스니펫과 대상 런타임 검증을 잇는 실전 워크플로우입니다.",
+        "모션 기획과 After Effects 컴포지션부터 JSON 내보내기, 브라우저 분석, 앱 통합과 대상 런타임 검증까지 이어지는 실전 워크플로우입니다.",
       summary:
-        "Bodymovin이 JSON 파일을 만들었다고 작업이 끝나는 것은 아닙니다. 내보낸 파일을 점검하고 플랫폼 민감 기능을 확인하며 명시적인 생명주기로 통합한 뒤 대상 앱에서 측정해야 합니다.",
+        "프로덕션 애니메이션은 전달할 상태를 정하는 데서 시작합니다. 런타임 조건을 기획하고 점검 가능한 컴포지션을 만든 뒤 JSON을 재현 가능하게 내보내고 대상 앱에서 측정하세요.",
       sections: [
         {
-          heading: "1. 내보내기 전에 런타임 계약 정의",
+          heading: "1. 전달할 모션과 런타임 조건 정의",
           paragraphs: [
-            "대상 플랫폼, 플레이어 라이브러리, 컨테이너 종횡비, 배경, 반복 방식, 상호작용, 모션 감소 대체안과 에셋 로딩 정책을 적으세요. 이 조건이 안전한 After Effects 기능과 파일 패키징 방식을 결정합니다.",
+            "모션이 사용자에게 전달할 목적과 상태부터 정하세요. 대상 플랫폼과 플레이어 버전, 컨테이너 비율, 배경, 재생 시간, 반복 방식, 트리거, 동작 줄이기 설정, 정적 대체안과 에셋 로딩 정책도 기록합니다. 이 조건에 따라 After Effects에서 안전하게 사용할 수 있는 기능이 달라집니다.",
           ],
           bullets: [
-            "컴포지션 기본값을 그대로 쓰지 말고 모션에 필요한 프레임레이트를 선택합니다.",
+            "프레임레이트와 파일 크기 예산을 정한 뒤 JSON과 대상 앱에서 확인합니다.",
+            "중요한 의미는 모션 없이도 전달하고 작업 완료를 지연하지 않도록 합니다.",
+            "벡터 도형이 맞으면 사용하고 필요한 래스터 이미지와 글꼴을 기록합니다.",
+            "Expression과 효과를 사용하기 전에 대상 플레이어의 지원 여부를 확인합니다.",
+          ],
+        },
+        {
+          heading: "2. 검토 가능한 컴포지션 만들기",
+          paragraphs: [
+            "명확한 레이어 이름, 단순한 부모 관계와 앱 코드가 제어할 구간 마커를 사용하세요. 사용하지 않는 숨김 레이어는 제거합니다. 시각 변경은 생성된 JSON을 손으로 고치는 대신 원본 컴포지션에서 할 수 있도록 소스도 보관하세요.",
+            "마스크, 매트, 블렌드 모드, 효과, Expression, 3D 레이어, 텍스트와 그라디언트가 대상 플레이어별 지원 범위에 포함되는지 확인합니다. 지원되지 않는 기능은 다시 설계하거나 베이크하고 화면 결과를 비교합니다.",
+          ],
+          bullets: [
             "개발자가 제어할 상태에 맞춰 레이어와 마커 이름을 정합니다.",
-            "가능하면 벡터 도형을 쓰고 필요한 래스터 에셋과 글꼴은 문서화합니다.",
-            "웹에서 되는 Expression이나 효과가 모바일에서도 된다고 가정하지 않습니다.",
+            "런타임 코드가 참조하는 구간 마커는 유지합니다.",
+            "외부 에셋 경로를 기록하고 배포 위치에서 요청되는지 확인합니다.",
           ],
         },
         {
-          heading: "2. JSON 내보내기와 구조 점검",
+          heading: "3. 재현 가능하게 내보내고 JSON 점검",
           paragraphs: [
-            "Bodymovin 등 호환 도구로 내보낸 뒤 원본 컴포지션, 내보내기 도구 버전과 설정을 결과물과 함께 보관하세요. JSON을 뷰어에 넣고 크기, 재생 시간, 레이어 수, 에셋 수, 마커와 파일 크기가 인계 조건과 맞는지 비교합니다.",
-            "레이어 트리에서 이름 없는 레이어, 예상하지 못한 숨김 레이어, 마스크, 효과, 3D 플래그와 부모 관계를 확인하세요. 최소 구조 검사에 실패하면 임의의 JSON 파일 이름을 바꾸기보다 문법과 필수 컴포지션 필드를 먼저 점검합니다.",
-          ],
-        },
-        {
-          heading: "3. 제안은 검토 신호로 해석",
-          paragraphs: [
-            "분석기는 내장 이미지, Expression, 중복 도형 경로, 조밀한 키프레임, 과도하게 큰 이미지, 숨김 레이어와 마커 부재를 표시할 수 있습니다. 표시는 오류의 확정 판정이 아니라 파일 크기, 유지보수성, 호환성이나 런타임 비용에 영향을 줄 수 있는 속성을 찾는 신호입니다.",
+            "Bodymovin 등 호환 도구로 내보내고 도구 버전과 설정, 원본 리비전, 에셋 정책을 기록합니다. JSON 애니메이션 뷰어에서 크기, 프레임 범위, 재생 시간, 레이어, 에셋, 마커와 바이트 수를 인계 조건과 비교하세요.",
+            "재생 화면으로 보이는 타이밍과 잘림을 확인하고 레이어 트리에서 숨김 레이어, 마스크, 효과, 3D 플래그와 부모 관계를 살펴봅니다. 최소 구조 검사에 실패하면 JSON 문법과 필수 컴포지션 필드부터 확인하세요.",
           ],
           bullets: [
-            "관련 레이어로 이동해 원본 컴포지션에서 사실을 확인합니다.",
-            "한 번에 하나의 내보내기 결정을 바꾸고 메타데이터를 비교합니다.",
-            "공개된 점수 세부값을 사용하고 등급을 기기 벤치마크로 해석하지 않습니다.",
+            "한 번에 하나의 내보내기 설정을 바꾸고 결과를 비교합니다.",
+            "분석 제안은 검토 신호로 보고 원본 컴포지션에서 사실을 확인합니다.",
+            "분석 점수는 정적 휴리스틱이며 FPS나 메모리 벤치마크가 아닙니다.",
           ],
         },
         {
-          heading: "4. 통합, 측정과 대체 UI",
+          heading: "4. 실제 앱 경험 통합과 검증",
           paragraphs: [
-            "대상 스니펫을 복사한 뒤 에셋 경로, 생명주기, 오류 처리, 접근성과 프레임워크 규칙을 실제 프로젝트에 맞게 바꾸세요. 화면 이동 시 플레이어 생성과 정리가 짝을 이루는지 확인해 인스턴스 누수를 막습니다.",
-            "실제 컨테이너에서 다운로드, 파싱, 첫 프레임, 메모리와 프레임 동작을 측정하세요. 누락 에셋과 미지원 기능도 시험하고, 모션이 필수가 아니거나 사용자가 모션 감소를 요청하면 정적 대체안을 제공합니다.",
+            "대상 프레임워크용 시작 코드를 참고해 실제 에셋 경로와 생명주기, 오류 처리, 접근성을 반영하세요. 화면 이동 때 플레이어 초기화와 정리가 짝을 이루는지 확인합니다.",
+            "대표 기기에서 다운로드, 파싱, 첫 프레임, 지속 재생, 메모리와 종료 후 정리를 측정합니다. 느린 네트워크, 누락 에셋, 밝고 어두운 배경, 컨테이너 크기와 동작 줄이기 설정도 시험하세요. 브라우저 렌더만으로 네이티브 동작을 확인할 수 없습니다.",
+          ],
+          bullets: [
+            "배포 렌더를 승인된 시각 기준과 비교합니다.",
+            "모션이 의미를 전달한다면 동등한 텍스트나 상태 피드백을 제공합니다.",
+            "런타임 차이와 대체안을 문서화합니다.",
+            "원본 컴포지션, JSON, 측정값과 테스트 환경을 함께 보관합니다.",
           ],
         },
       ],
-      related: ["what-is-lottie", "how-to-create-lottie-animation"],
+      related: ["what-is-lottie", "lottie-frame-rate-case"],
     },
   },
   "lottie-vs-gif": {
@@ -353,7 +414,7 @@ const posts: Record<string, LocalizedPost> = {
           ],
         },
       ],
-      related: ["json-animation-tutorial", "how-to-create-lottie-animation"],
+      related: ["json-animation-tutorial", "lottie-frame-rate-case"],
     },
     ko: {
       title: "롯티 리소스·도구·라이브러리를 평가하는 방법",
@@ -399,103 +460,129 @@ const posts: Record<string, LocalizedPost> = {
           ],
         },
       ],
-      related: ["json-animation-tutorial", "how-to-create-lottie-animation"],
+      related: ["json-animation-tutorial", "lottie-frame-rate-case"],
     },
   },
-  "how-to-create-lottie-animation": {
+  "lottie-frame-rate-case": {
     en: {
-      title: "How to Create a Production-Ready Lottie Animation",
+      title: "Lottie frame-rate bug: why setting 60 fps halves a 3-second animation",
       description:
-        "Plan, animate, export, inspect, and verify a Lottie file with explicit platform, performance, accessibility, and handoff checks.",
+        "Reproduce a real Lottie timing failure, compare the original, broken, and corrected JSON files, and see which frame-based fields must change.",
       summary:
-        "Production readiness begins before animation. Define the runtime contract, use supported motion primitives, name controllable structure, export reproducibly, and test the final JSON on target players.",
+        "Changing a Lottie file from 30 to 60 fps without retiming its frames shortens a 3-second animation to 1.5 seconds. These downloadable fixtures reproduce the regression and show the measurements before and after correction.",
       sections: [
         {
-          heading: "Plan the contract",
+          heading: "Reproduce the timing regression",
           paragraphs: [
-            "Start with the purpose of the motion and the state it communicates. Define composition ratio, duration, loop behavior, trigger, background, target platforms, minimum player versions, reduced-motion behavior, and a static fallback. Decide who owns future exporter and player upgrades.",
+            "Start with the included Signal Pulse JSON. Its composition runs at 30 frames per second from frame 0 to frame 90, so (90 − 0) ÷ 30 gives 3 seconds. Make one edit and change only fr from 30 to 60. The frame range and keyframes stay in place, so the same file now lasts 1.5 seconds. A keyframe at frame 45 also moves from 1.5 seconds to 0.75 seconds.",
+            "This is a controlled fixture, not a claim about an external production file. The examples page loads and analyzes the exact downloads below with the same analyzer used by the viewer.",
           ],
-          bullets: [
-            "Use motion to reinforce hierarchy or state, not to delay task completion.",
-            "Keep important meaning available without motion.",
-            "Set a file and runtime budget that will be measured in the target app.",
+          links: [
+            { label: "Download the 30 fps baseline", href: "/lottie-samples/signal-pulse.json", download: true },
+            { label: "Download the fr-only 60 fps regression", href: "/lottie-samples/signal-pulse-60fps-mismatch.json", download: true },
+            { label: "Open the interactive comparison", href: "/examples#frameRateMismatch" },
           ],
         },
         {
-          heading: "Build an inspectable composition",
+          heading: "Compare the published files",
           paragraphs: [
-            "Prefer clear layer names, simple parent relationships, reusable precompositions, and markers for meaningful segments. Remove unused hidden layers. Use vector shapes where they fit, but do not force photographic content into an unsuitable format.",
-            "Check the support matrix for every mask, matte, blend mode, effect, expression, 3D layer, text feature, and gradient behavior you plan to use. When a feature is not portable, bake or redesign it and verify the visual compromise.",
+            "The byte counts below are the UTF-8 sizes of the published JSON files, including the final newline. Duration, frame rate, frame count, and score come from the viewer's static analyzer. The samples share a 360 × 240 composition and two shape layers.",
+          ],
+          comparison: {
+            caption: "Signal Pulse frame-rate experiment results",
+            columns: ["fr", "Frames", "Duration", "JSON bytes", "Static score"],
+            rows: [
+              { label: "30 fps baseline", values: ["30", "90", "3.00 s", "9,106", "100 / 100"] },
+              { label: "60 fps, fr changed only", values: ["60", "90", "1.50 s", "9,106", "97 / 100"] },
+              { label: "60 fps, timeline retimed", values: ["60", "180", "3.00 s", "9,117", "97 / 100"] },
+            ],
+          },
+          links: [
+            { label: "Download the corrected 60 fps JSON", href: "/lottie-samples/signal-pulse-60fps.json", download: true },
           ],
         },
         {
-          heading: "Export with traceability",
+          heading: "Correct the frame timeline, not just the label",
           paragraphs: [
-            "Export a versioned JSON and record the source file revision, exporter version, settings, and asset policy. If images remain external, package them with stable relative paths and test the deployed path. If images are embedded, review the effect on JSON size and memory.",
-            "Load the export into the viewer. Confirm source dimensions, frame range, duration, assets, layers, markers, hidden content, and platform-sensitive features. Follow every high-severity suggestion back to the source rather than editing generated JSON blindly.",
+            "For this 30-to-60 fps conversion, double the frame-based timing values while keeping the intended real-time duration. In the corrected fixture, the composition out point changes from 90 to 180, layer ranges are extended, keyframes move from frames 15, 45, and 75 to 30, 90, and 150, and marker times and durations are doubled. The frame-rate value changes to 60.",
+            "After export, verify the duration formula again and compare a moment in seconds, not only a raw frame number. At 1.5 seconds, the baseline is at frame 45 and the corrected 60 fps file is at frame 90. Re-open the animation in the intended player because feature support and visual interpolation can vary by runtime.",
           ],
         },
         {
-          heading: "Verify the actual experience",
+          heading: "What this experiment does—and does not—measure",
           paragraphs: [
-            "Integrate with a pinned player version and test on representative target devices. Measure download, parse, first-frame, steady playback, memory, and cleanup after navigation. Test slow networks, missing assets, dark and light backgrounds, different container sizes, and reduced-motion settings.",
+            "The static score falls from 100 to 97 for both 60 fps files because the analyzer assigns a cost to the frame-rate value. It does not measure dropped frames, CPU use, memory, battery, or perceived smoothness. The corrected file is 11 bytes larger than the baseline in this sample. That difference is not evidence of a runtime performance change.",
+            "The fixture has two vector shape layers, no external assets, and five keyframes per animated property. It demonstrates timing math and analyzer output in a reproducible browser example. It does not establish that 60 fps is preferable for every animation or that a browser preview certifies a native app.",
           ],
-          bullets: [
-            "Compare the deployed render with an approved visual reference.",
-            "Confirm screen-reader text or equivalent state feedback when motion carries meaning.",
-            "Document known differences and the fallback instead of promising identical output.",
-            "Keep the source, JSON, evidence, and owner together for the next revision.",
+          note:
+            "To reproduce the reported figures, use the three JSON downloads on the examples page. The measurements are specific to these files and the viewer's analyzer rules.",
+          links: [
+            { label: "View all sample files and measurements", href: "/examples" },
+            { label: "Read the analyzer methodology", href: "/methodology" },
           ],
         },
       ],
-      related: ["json-animation-tutorial", "best-lottie-resources"],
+      related: ["json-animation-tutorial", "what-is-lottie"],
     },
     ko: {
-      title: "프로덕션에 사용할 롯티 애니메이션 만드는 방법",
+      title: "롯티 프레임레이트 오류: 3초 애니메이션이 1.5초가 된 이유",
       description:
-        "플랫폼, 성능, 접근성과 인계 기준을 명확히 두고 롯티 파일을 기획, 제작, 내보내기, 점검, 검증하는 방법입니다.",
+        "롯티 타이밍 오류를 직접 재현하고 원본·오류·수정 JSON의 측정값을 비교해 함께 바꿔야 할 프레임 필드를 확인합니다.",
       summary:
-        "프로덕션 준비는 애니메이션 작업 전부터 시작됩니다. 런타임 계약을 정하고 지원되는 모션 요소를 사용하며 제어할 구조에 이름을 붙이고 재현 가능하게 내보낸 뒤 대상 플레이어에서 최종 JSON을 시험하세요.",
+        "롯티 파일의 30 fps를 60 fps로 바꾸면서 프레임 타임라인을 그대로 두면 3초 애니메이션이 1.5초로 짧아집니다. 내려받을 수 있는 샘플로 오류와 수정 전후 측정값을 재현해 보세요.",
       sections: [
         {
-          heading: "런타임 계약 기획",
+          heading: "재생 시간 오류 재현하기",
           paragraphs: [
-            "모션의 목적과 전달할 상태부터 정하세요. 컴포지션 비율, 재생 시간, 반복 방식, 트리거, 배경, 대상 플랫폼, 최소 플레이어 버전, 모션 감소 동작과 정적 대체안을 정의합니다. 내보내기 도구와 플레이어 업그레이드 담당자도 정합니다.",
+            "포함된 Signal Pulse JSON으로 시작합니다. 컴포지션은 초당 30프레임이며 0프레임부터 90프레임까지 재생하므로 (90 − 0) ÷ 30 = 3초입니다. 파일을 복제하고 fr만 30에서 60으로 바꾸세요. 프레임 범위와 키프레임은 그대로라서 재생 시간은 1.5초가 됩니다. 45프레임 키프레임도 1.5초가 아니라 0.75초 지점으로 이동합니다.",
+            "외부 제품 파일에서 발생했다고 주장하는 사례가 아니라, 같은 입력과 분석기로 누구나 확인할 수 있도록 만든 실험입니다. 샘플 실험 페이지는 아래 다운로드와 뷰어가 사용하는 동일한 분석기로 측정합니다.",
           ],
-          bullets: [
-            "모션은 계층과 상태 이해를 돕고 작업 완료를 지연하지 않아야 합니다.",
-            "중요한 의미는 모션이 없어도 전달되어야 합니다.",
-            "파일과 런타임 예산을 정하고 실제 앱에서 측정합니다.",
+          links: [
+            { label: "30 fps 기준 JSON 다운로드", href: "/lottie-samples/signal-pulse.json", download: true },
+            { label: "fr만 바꾼 60 fps 오류 JSON 다운로드", href: "/lottie-samples/signal-pulse-60fps-mismatch.json", download: true },
+            { label: "인터랙티브 비교 열기", href: "/examples#frameRateMismatch" },
           ],
         },
         {
-          heading: "점검 가능한 컴포지션 만들기",
+          heading: "공개된 JSON 파일의 측정값 비교",
           paragraphs: [
-            "명확한 레이어 이름, 단순한 부모 관계, 재사용 가능한 프리컴프와 의미 있는 구간 마커를 사용하세요. 쓰지 않는 숨김 레이어는 제거합니다. 맞는 경우 벡터 도형을 쓰되 사진 콘텐츠를 억지로 부적합한 포맷에 넣지는 마세요.",
-            "사용할 마스크, 매트, 블렌드 모드, 효과, Expression, 3D 레이어, 텍스트 기능과 그라디언트 동작을 지원 매트릭스에서 확인하세요. 이식할 수 없는 기능은 베이크하거나 다시 설계하고 시각적 차이를 검증합니다.",
+            "바이트는 마지막 줄바꿈을 포함해 공개 JSON 파일의 UTF-8 크기로 측정했습니다. 재생 시간, 프레임레이트, 프레임 수와 점수는 뷰어의 정적 분석기 결과입니다. 세 파일은 360 × 240 컴포지션과 도형 레이어 2개를 공유합니다.",
+          ],
+          comparison: {
+            caption: "Signal Pulse 프레임레이트 실험 결과",
+            columns: ["fr", "프레임", "재생 시간", "JSON 바이트", "정적 점수"],
+            rows: [
+              { label: "30 fps 기준 파일", values: ["30", "90", "3.00초", "9,106", "100 / 100"] },
+              { label: "fr만 바꾼 60 fps", values: ["60", "90", "1.50초", "9,106", "97 / 100"] },
+              { label: "타임라인을 수정한 60 fps", values: ["60", "180", "3.00초", "9,117", "97 / 100"] },
+            ],
+          },
+          links: [
+            { label: "수정된 60 fps JSON 다운로드", href: "/lottie-samples/signal-pulse-60fps.json", download: true },
           ],
         },
         {
-          heading: "추적 가능한 내보내기",
+          heading: "프레임레이트 값뿐 아니라 타임라인 수정하기",
           paragraphs: [
-            "버전이 있는 JSON을 내보내고 원본 파일 리비전, 내보내기 도구 버전, 설정과 에셋 정책을 기록합니다. 외부 이미지라면 안정적인 상대 경로로 묶고 배포 경로를 시험하세요. 내장 이미지라면 JSON 크기와 메모리 영향을 검토합니다.",
-            "내보낸 파일을 뷰어에 넣어 원본 크기, 프레임 범위, 재생 시간, 에셋, 레이어, 마커, 숨김 콘텐츠와 플랫폼 민감 기능을 확인하세요. 생성된 JSON을 무작정 편집하지 말고 중요한 제안을 원본까지 추적합니다.",
+            "이 30 fps → 60 fps 변환에서 의도한 실제 재생 시간을 유지하려면 프레임 단위 시간값을 두 배로 늘려야 합니다. 수정된 샘플은 컴포지션 종료 프레임을 90에서 180으로 바꾸고, 레이어 범위를 늘리며, 키프레임 15·45·75를 30·90·150으로 이동합니다. 마커의 시점과 길이도 두 배로 늘리고 프레임레이트를 60으로 변경했습니다.",
+            "내보낸 뒤 재생 시간 공식을 다시 확인하고 프레임 번호가 아니라 초 단위의 같은 시점을 비교하세요. 1.5초 지점은 기준 파일에서 45프레임, 수정된 60 fps 파일에서 90프레임입니다. 기능 지원과 보간 결과는 런타임에 따라 다를 수 있으므로 대상 플레이어에서도 다시 확인합니다.",
           ],
         },
         {
-          heading: "실제 경험 검증",
+          heading: "이 실험이 측정하는 범위와 한계",
           paragraphs: [
-            "고정한 플레이어 버전으로 통합하고 대표 대상 기기에서 시험합니다. 다운로드, 파싱, 첫 프레임, 지속 재생, 메모리와 화면 이동 후 정리를 측정하세요. 느린 네트워크, 누락 에셋, 밝고 어두운 배경, 여러 컨테이너 크기와 모션 감소 설정도 확인합니다.",
+            "정적 점수는 분석기가 프레임레이트 값에 비용을 부여하기 때문에 두 60 fps 파일 모두 100에서 97로 내려갑니다. 실제 프레임 누락, CPU, 메모리, 배터리나 부드럽게 느껴지는 정도를 측정하지 않습니다. 수정 파일은 이 샘플에서 기준보다 11바이트 큽니다. 이 크기 차이로 런타임 성능 변화를 주장할 수는 없습니다.",
+            "샘플에는 벡터 도형 레이어 2개, 외부 에셋 없음, 애니메이션 속성별 키프레임 5개가 있습니다. 재현 가능한 브라우저 실험에서 타이밍 계산과 분석 결과를 보여주지만 모든 애니메이션에서 60 fps가 낫다거나 브라우저 미리보기가 네이티브 앱을 인증한다는 뜻은 아닙니다.",
           ],
-          bullets: [
-            "배포 렌더를 승인된 시각 기준과 비교합니다.",
-            "모션이 의미를 전달한다면 스크린리더용 텍스트나 동등한 상태 피드백을 제공합니다.",
-            "동일 출력을 약속하지 말고 알려진 차이와 대체안을 문서화합니다.",
-            "다음 수정을 위해 원본, JSON, 근거와 담당자를 함께 보관합니다.",
+          note:
+            "표의 수치를 재현하려면 샘플 실험 페이지에서 세 JSON을 내려받아 비교하세요. 측정값은 이 샘플과 뷰어의 분석 규칙에 한정됩니다.",
+          links: [
+            { label: "전체 샘플 파일과 측정 결과 보기", href: "/examples" },
+            { label: "분석 방법과 한계 읽기", href: "/methodology" },
           ],
         },
       ],
-      related: ["json-animation-tutorial", "best-lottie-resources"],
+      related: ["json-animation-tutorial", "what-is-lottie"],
     },
   },
 };
@@ -504,10 +591,16 @@ export const BLOG_SLUGS = Object.keys(posts);
 
 export function getBlogPost(slug: string, locale: string): BlogPost {
   const localized = posts[slug];
-  if (!localized) {
+  const dates = postDates[slug];
+  if (!localized || !dates) {
     throw new Error(`Unknown blog slug: ${slug}`);
   }
 
   const language: BlogLocale = locale === "ko" ? "ko" : "en";
-  return { slug, ...localized[language] };
+  return {
+    slug,
+    datePublished: dates.published,
+    dateModified: dates.modified,
+    ...localized[language],
+  };
 }

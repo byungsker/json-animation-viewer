@@ -38,7 +38,7 @@ const pages: SitemapEntry[] = [
   },
   {
     path: "/examples",
-    lastModified: "2026-12-07",
+    lastModified: "2026-12-17",
     changeFrequency: "monthly",
     priority: 0.8,
   },
@@ -56,7 +56,7 @@ const pages: SitemapEntry[] = [
   },
   {
     path: "/blog",
-    lastModified: "2026-07-26",
+    lastModified: "2026-12-17",
     changeFrequency: "weekly",
     priority: 0.7,
   },
@@ -68,7 +68,7 @@ const pages: SitemapEntry[] = [
   },
   {
     path: "/blog/json-animation-tutorial",
-    lastModified: "2026-07-26",
+    lastModified: "2026-12-17",
     changeFrequency: "monthly",
     priority: 0.6,
   },
@@ -85,8 +85,8 @@ const pages: SitemapEntry[] = [
     priority: 0.6,
   },
   {
-    path: "/blog/how-to-create-lottie-animation",
-    lastModified: "2026-07-26",
+    path: "/blog/lottie-frame-rate-case",
+    lastModified: "2026-12-17",
     changeFrequency: "monthly",
     priority: 0.6,
   },

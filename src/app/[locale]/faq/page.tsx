@@ -152,7 +152,7 @@ export default async function FAQPage({
                 {t.rich("q7Answer", {
                   link: (chunks) => (
                     <Link
-                      href="/blog/how-to-create-lottie-animation"
+                      href="/blog/json-animation-tutorial"
                       className="text-blue-400 hover:underline"
                     >
                       {chunks}
