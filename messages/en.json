@@ -284,7 +284,7 @@
     "pauseSample": "Pause sample",
     "openSample": "Open sample",
     "analysisTitle": "Animation analysis",
-    "sampleDetails": "Download the sample and see three comparisons"
+    "sampleDetails": "Download the sample and see four comparisons"
   },
   "about": {
     "title": "About JSON Animation Viewer",
@@ -370,7 +370,7 @@
     "relatedTutorialDesc": "— From After Effects to Web.",
     "relatedAbout": "About JSON Animation Viewer",
     "relatedAboutDesc": "— Learn about our tool and technology.",
-    "relatedExamples": "Download Lottie samples and reproduce three analyzer checks"
+    "relatedExamples": "Download Lottie samples and reproduce four analyzer checks"
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -416,17 +416,17 @@
   },
   "blog": {
     "title": "Blog",
-    "description": "Tutorials, guides, and insights about Lottie animations and JSON animation workflows.",
+    "description": "Lottie animation workflows, reproducible JSON experiments, timing failures, compatibility checks, and evidence-based implementation guides.",
     "post1Title": "What Is a Lottie Animation? Structure and Runtime Guide",
     "post1Desc": "A practical guide to the Lottie JSON structure, player responsibilities, assets, compatibility limits, and production checks.",
-    "post2Title": "JSON Animation Tutorial: From After Effects to Web",
-    "post2Desc": "A practical walkthrough from designing in After Effects to exporting with Bodymovin, inspecting the JSON, and testing it on the web.",
+    "post2Title": "Lottie Animation Workflow: From Composition to Verified Integration",
+    "post2Desc": "Plan the motion, build an inspectable After Effects composition, export and inspect its JSON, integrate it, and verify the result in target runtimes.",
     "post3Title": "Lottie vs GIF: Tradeoffs and Selection Guide",
     "post3Desc": "A practical comparison of Lottie and GIF tradeoffs across assets, scaling, playback control, runtime support, accessibility, and production testing.",
     "post4Title": "Lottie Resource Evaluation Guide for Developers",
     "post4Desc": "Criteria for evaluating Lottie assets, tools, plugins, players, provenance, licenses, maintenance, privacy, and runtime fit.",
-    "post5Title": "How to Create Lottie Animations: Step-by-Step",
-    "post5Desc": "A beginner-friendly guide to creating your first Lottie animation, covering design principles, tool setup, export settings, and implementation tips."
+    "post5Title": "Lottie frame-rate bug: why setting 60 fps halves a 3-second animation",
+    "post5Desc": "Download the original, broken, and corrected JSON fixtures to reproduce a Lottie frame-rate timing error and verify the measurements."
   },
   "privacy": {
     "title": "Privacy Policy",
@@ -530,7 +530,7 @@
     },
     "blog": {
       "title": "Blog - JSON Animation Viewer",
-      "description": "Articles and tutorials about Lottie animations, JSON animation workflows, and web animation best practices. Learn how to create, optimize, and implement Lottie animations."
+      "description": "Lottie animation workflows, reproducible JSON experiments, timing failures, compatibility checks, and evidence-based implementation guides."
     },
     "privacy": {
       "title": "Privacy Policy - JSON Animation Viewer",
@@ -545,8 +545,8 @@
       "description": "Understand the Lottie JSON structure, player responsibilities, assets, compatibility limits, and production checks."
     },
     "jsonAnimationTutorial": {
-      "title": "JSON Animation Tutorial: From After Effects to Web - JSON Animation Viewer",
-      "description": "A practical workflow from designing in After Effects to exporting with Bodymovin, inspecting the JSON, and testing it on the web."
+      "title": "Lottie Animation Workflow: From Composition to Verified Integration - JSON Animation Viewer",
+      "description": "Plan the motion, build an inspectable After Effects composition, export and inspect its JSON, integrate it, and verify the result in target runtimes."
     },
     "lottieVsGif": {
       "title": "Lottie vs GIF: Format Tradeoffs - JSON Animation Viewer",
@@ -556,22 +556,22 @@
       "title": "Lottie Resource Evaluation Guide for Developers - JSON Animation Viewer",
       "description": "Evaluate Lottie assets, tools, players, provenance, licenses, maintenance, privacy, and runtime fit before adoption."
     },
-    "howToCreateLottie": {
-      "title": "How to Create Lottie Animations: Step-by-Step - JSON Animation Viewer",
-      "description": "A beginner-friendly guide to creating Lottie animations from scratch. Learn design principles, tool setup, animation techniques, export settings, and web implementation."
+    "lottieFrameRateCase": {
+      "title": "Lottie Frame-Rate Bug: Reproduce and Fix a 3-to-1.5-Second Regression - JSON Animation Viewer",
+      "description": "Download the original, broken, and corrected JSON fixtures to reproduce a Lottie frame-rate timing error and verify the measurements."
     }
   },
   "examples": {
-    "title": "Lottie JSON examples: markers, frame rate, and masks",
-    "description": "Download four original versions of Signal Pulse and compare how the same animation changes when you remove markers, use 60 fps, or add a mask.",
-    "publishedDate": "December 7, 2026",
+    "title": "Lottie JSON examples: frame-rate timing, markers, and masks",
+    "description": "Download five original Signal Pulse files and compare marker removal, correct and incorrect 60 fps conversions, and a mask.",
+    "publishedDate": "December 17, 2026",
     "labTitle": "Explore and analyze each animation",
     "play": "Play",
     "pause": "Pause",
     "frame": "Frame",
     "downloadSelected": "Download this JSON",
-    "resultsTitle": "Analyzer results for the four files",
-    "resultsIntro": "The controls above preview and analyze the exact four files listed here. Each row also downloads the JSON used for the measurements. All four use the same 360 × 240 canvas, have two shape layers, and need no external assets.",
+    "resultsTitle": "Analyzer results for the five files",
+    "resultsIntro": "The controls above preview and analyze the exact five files listed here. Each row also downloads the JSON used for the measurements. All five use the same 360 × 240 canvas, have two shape layers, and need no external assets.",
     "resultsScope": "Bytes are measured from the published JSON files. The score describes static complexity under the viewer’s rules. Screen refresh rate, playback cost, and native app compatibility require testing in the target runtime.",
     "columns": {
       "file": "Download",
@@ -587,6 +587,7 @@
       "baseline": "Baseline",
       "markers": "No markers",
       "frameRate": "60 fps",
+      "frameRateMismatch": "60 fps, timing mismatch",
       "masks": "Ring mask"
     },
     "cases": {
@@ -599,6 +600,12 @@
         "title": "Keep a three-second composition at 60 fps",
         "steps": "Open 60 fps and compare frame rate, total frames, and duration with the baseline. The 60 fps version doubles the frame numbers of the keyframes and markers and changes the out point from 90 to 180. Compare frame 45 in the baseline with frame 90 in the 60 fps file. Both occur after 1.5 seconds.",
         "takeaway": "Changing fr from 30 to 60 by itself would halve this file’s duration. Scale frame positions and marker lengths together when converting. The score changes under the analyzer’s frame rate rule even though the comparison uses the same number of keyframes."
+      },
+      "frameRateMismatch": {
+        "title": "Reproduce a frame-rate-only duration bug",
+        "steps": "Open the 30 fps baseline and the 60 fps timing-mismatch file. The baseline has fr 30, ip 0, and op 90, so it lasts 3 seconds. The mismatch file changes only fr to 60 and keeps 90 frames, so the analyzer reports 1.5 seconds. At frame 45, the mismatch is at 0.75 seconds while the baseline is at 1.5 seconds.",
+        "takeaway": "The matching 60 fps file also doubles the out point, layer frame ranges, keyframe times, and marker timing. Its duration remains 3 seconds. Use the linked case study for the downloadable fixtures, exact byte counts, and limits of the static score.",
+        "readCase": "Read the full frame-rate case study"
       },
       "masks": {
         "title": "Find the layer responsible for a cropped ring",

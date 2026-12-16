@@ -8,7 +8,7 @@ const ADSENSE_CONTENT_PATHS = new Set([
   "/blog/json-animation-tutorial",
   "/blog/lottie-vs-gif",
   "/blog/best-lottie-resources",
-  "/blog/how-to-create-lottie-animation",
+  "/blog/lottie-frame-rate-case",
 ]);
 
 export function normalizeContentPath(pathname: string): string {

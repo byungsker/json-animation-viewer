@@ -22,6 +22,7 @@ describe("isAdSenseEligiblePath", () => {
     "/methodology",
     "/ko/examples",
     "/ko/blog/lottie-vs-gif",
+    "/ko/blog/lottie-frame-rate-case",
   ])("allows substantive content path %s", (pathname) => {
     expect(isAdSenseEligiblePath(pathname)).toBe(true);
   });
@@ -36,6 +37,7 @@ describe("isAdSenseEligiblePath", () => {
     "/ko/terms",
     "/not-found",
     "/blog/missing-post",
+    "/blog/how-to-create-lottie-animation",
     "/ko/blog/missing-post",
   ])("does not load advertising code on %s", (pathname) => {
     expect(isAdSenseEligiblePath(pathname)).toBe(false);

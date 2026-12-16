@@ -1,11 +1,7 @@
 import Breadcrumb from "@/components/Breadcrumb";
 import BlogPostJsonLd from "@/components/BlogPostJsonLd";
 import { Link } from "@/i18n/navigation";
-import {
-  BLOG_MODIFIED_AT,
-  BLOG_PUBLISHED_AT,
-  getBlogPost,
-} from "@/content/blog-posts";
+import { getBlogPost } from "@/content/blog-posts";
 
 interface BlogArticleProps {
   locale: string;
@@ -31,8 +27,8 @@ export function buildBlogMetadata(locale: string, slug: string) {
       url: `https://json-animation-viewer.com${path}`,
       title: post.title,
       description: post.description,
-      publishedTime: BLOG_PUBLISHED_AT,
-      modifiedTime: BLOG_MODIFIED_AT,
+      publishedTime: post.datePublished,
+      modifiedTime: post.dateModified,
     },
   };
 }
@@ -40,6 +36,14 @@ export function buildBlogMetadata(locale: string, slug: string) {
 export default function BlogArticle({ locale, slug }: BlogArticleProps) {
   const post = getBlogPost(slug, locale);
   const isKorean = locale === "ko";
+  const dateLocale = isKorean ? "ko-KR" : "en-US";
+  const formatDate = (value: string) =>
+    new Intl.DateTimeFormat(dateLocale, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "Asia/Seoul",
+    }).format(new Date(value));
 
   return (
     <div className="min-h-screen bg-gray-900">
@@ -55,8 +59,8 @@ export default function BlogArticle({ locale, slug }: BlogArticleProps) {
         <BlogPostJsonLd
           title={post.title}
           description={post.description}
-          datePublished={BLOG_PUBLISHED_AT}
-          dateModified={BLOG_MODIFIED_AT}
+          datePublished={post.datePublished}
+          dateModified={post.dateModified}
           slug={slug}
           locale={locale}
         />
@@ -70,13 +74,17 @@ export default function BlogArticle({ locale, slug }: BlogArticleProps) {
 
         <article>
           <p className="text-sm text-gray-500 mb-4">
-            <time dateTime="2026-02-23">
-              {isKorean ? "최초 게시: 2026년 2월 23일" : "Published: February 23, 2026"}
+            <time dateTime={post.datePublished}>
+              {isKorean ? "최초 게시" : "Published"}: {formatDate(post.datePublished)}
             </time>
-            <span aria-hidden="true"> · </span>
-            <time dateTime="2026-07-26">
-              {isKorean ? "검토·수정: 2026년 7월 26일" : "Reviewed and revised: July 26, 2026"}
-            </time>
+            {post.dateModified !== post.datePublished ? (
+              <>
+                <span aria-hidden="true"> · </span>
+                <time dateTime={post.dateModified}>
+                  {isKorean ? "수정" : "Updated"}: {formatDate(post.dateModified)}
+                </time>
+              </>
+            ) : null}
           </p>
           <h1 className="text-4xl font-bold text-white mb-6">{post.title}</h1>
           <p className="text-lg text-gray-300 leading-relaxed border-l-4 border-blue-500/70 pl-5 mb-10">
@@ -105,6 +113,50 @@ export default function BlogArticle({ locale, slug }: BlogArticleProps) {
                   <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-950/20 p-4 text-amber-100">
                     {section.note}
                   </p>
+                ) : null}
+                {section.comparison ? (
+                  <div className="mt-5 overflow-x-auto rounded-lg border border-gray-700" role="region" tabIndex={0} aria-label={section.comparison.caption}>
+                    <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+                      <caption className="bg-gray-800 px-4 py-3 text-left font-medium text-white">
+                        {section.comparison.caption}
+                      </caption>
+                      <thead className="bg-gray-800/70 text-gray-200">
+                        <tr>
+                          <th scope="col" className="px-4 py-3">{isKorean ? "파일" : "File"}</th>
+                          {section.comparison.columns.map((column) => (
+                            <th key={column} scope="col" className="whitespace-nowrap px-4 py-3">{column}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {section.comparison.rows.map((row) => (
+                          <tr key={row.label} className="border-t border-gray-700">
+                            <th scope="row" className="px-4 py-3 font-medium text-white">{row.label}</th>
+                            {row.values.map((value, index) => (
+                              <td key={`${row.label}-${index}`} className="whitespace-nowrap px-4 py-3 tabular-nums">{value}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+                {section.links ? (
+                  <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                    {section.links.map((link) => (
+                      <li key={link.href}>
+                        {link.download ? (
+                          <a href={link.href} download className="text-blue-400 underline underline-offset-4 hover:text-blue-300">
+                            {link.label}
+                          </a>
+                        ) : (
+                          <Link href={link.href} className="text-blue-400 underline underline-offset-4 hover:text-blue-300">
+                            {link.label}
+                          </Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
               </section>
             ))}
