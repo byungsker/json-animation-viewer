@@ -23,9 +23,9 @@ test("initial English and Korean results are visible with JavaScript disabled", 
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   try {
-    for (const [route, details] of [
-      ["/", "Download the sample and see three comparisons"],
-      ["/ko", "샘플 다운로드와 비교 실험 3가지"],
+    for (const [route, details, labTitle, metadataTitle, firstVariant] of [
+      ["/", "Download the sample and see three comparisons", "Explore and analyze each animation", "Animation Metadata", "Baseline"],
+      ["/ko", "샘플 다운로드와 비교 실험 3가지", "애니메이션을 직접 재생하고 분석하기", "애니메이션 메타데이터", "기준 파일"],
     ]) {
       await page.goto(new URL(route, baseUrl).href);
       await expect(page.locator("main h1")).toBeVisible();
@@ -35,8 +35,12 @@ test("initial English and Korean results are visible with JavaScript disabled", 
       await expect(page.locator("#analysis-metadata")).toContainText("30 fps");
       await expect(page.locator("#analysis-layers")).toContainText("Pulse Ring");
       await page.getByRole("link", { name: details }).click();
-      await expect(page.getByRole("table")).toBeVisible();
-      await expect(page.getByRole("table").getByRole("row")).toHaveCount(5);
+      await expect(page.getByRole("heading", { name: labTitle })).toBeVisible();
+      await expect(page.getByRole("heading", { name: metadataTitle })).toBeVisible();
+      await expect(page.getByRole("tab", { name: firstVariant })).toHaveAttribute("aria-selected", "true");
+      const resultsTable = page.locator('section[aria-labelledby="results"]').getByRole("table");
+      await expect(resultsTable).toBeVisible();
+      await expect(resultsTable.getByRole("row")).toHaveCount(5);
       const sampleLink = page.locator('a[download="signal-pulse-masked.json"]');
       const fileHref = await sampleLink.getAttribute("href");
       expect(fileHref).toBe("/lottie-samples/signal-pulse-masked.json");
@@ -47,6 +51,32 @@ test("initial English and Korean results are visible with JavaScript disabled", 
   } finally {
     await context.close();
   }
+});
+
+test("the examples lab previews and analyzes the selected JSON variant", async ({ page }) => {
+  await page.goto(new URL("/examples", baseUrl).href);
+
+  const maskedTab = page.getByRole("tab", { name: "Ring mask" });
+  await maskedTab.click();
+  await expect(maskedTab).toHaveAttribute("aria-selected", "true");
+  const selectedPanel = page.getByRole("tabpanel");
+  await expect(selectedPanel.getByText("signal-pulse-masked.json", { exact: true })).toBeVisible();
+  const pulseRing = page.locator("#analysis-layers").getByRole("row").filter({ hasText: "Pulse Ring" });
+  await expect(pulseRing.getByRole("cell").nth(7)).toHaveText("1");
+
+  const frameSlider = page.getByRole("slider", { name: "Frame" });
+  await expect(frameSlider).toBeEnabled();
+  const play = page.getByRole("button", { name: "Play" });
+  await expect(play).toBeEnabled();
+  await play.click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(frameSlider).not.toHaveValue("0");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(new URL("/examples", baseUrl).href);
+  await page.getByRole("tab", { name: "Ring mask" }).click();
+  await expect(page.getByRole("tabpanel").getByRole("img", { name: "Ring mask: signal-pulse-masked.json" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
 test("plays the sample, accepts a masked file, and restores the sample on mobile", async ({ page }) => {

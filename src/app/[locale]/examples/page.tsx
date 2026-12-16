@@ -4,6 +4,7 @@ import { pulseSample, sampleSizeBytes } from "@/content/pulse-sample";
 import { Link } from "@/i18n/navigation";
 import { analyzeLottie } from "@/lib/lottie-analyzer";
 import { isLottieJson } from "@/lib/lottie-file";
+import ExampleLab, { type ExampleVariant } from "./ExampleLab";
 import unmarked from "../../../../public/lottie-samples/signal-pulse-unmarked.json";
 import highFrameRate from "../../../../public/lottie-samples/signal-pulse-60fps.json";
 import masked from "../../../../public/lottie-samples/signal-pulse-masked.json";
@@ -26,6 +27,8 @@ const results = variants.map(({ id, fileName, data }) => {
   return {
     id,
     fileName,
+    data,
+    fileSizeBytes: bytes,
     values: {
       fps: metadata.frameRate,
       frames: metadata.totalFrames,
@@ -59,6 +62,13 @@ export default async function ExamplesPage({ params }: ExamplesPageProps) {
   const t = await getTranslations("examples");
   const nav = await getTranslations("nav");
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const interactiveVariants: ExampleVariant[] = results.map((row) => ({
+    id: row.id,
+    label: t(`variants.${row.id}`),
+    fileName: row.fileName,
+    data: row.data,
+    fileSizeBytes: row.fileSizeBytes,
+  }));
 
   return (
     <article className="mx-auto max-w-4xl px-6 py-12 text-gray-300 sm:py-16">
@@ -71,6 +81,15 @@ export default async function ExamplesPage({ params }: ExamplesPageProps) {
         byungskerlab · <time dateTime="2026-12-07">{t("publishedDate")}</time>
       </p>
       <p className="max-w-3xl text-lg leading-relaxed">{t("description")}</p>
+
+      <ExampleLab
+        title={t("labTitle")}
+        playLabel={t("play")}
+        pauseLabel={t("pause")}
+        frameLabel={t("frame")}
+        downloadLabel={t("downloadSelected")}
+        variants={interactiveVariants}
+      />
 
       <section aria-labelledby="results" className="mt-10">
         <h2 id="results" className="mb-3 text-2xl font-semibold text-white">{t("resultsTitle")}</h2>
