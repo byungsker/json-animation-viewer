@@ -21,6 +21,7 @@ interface LottiePlayerStageProps {
   state: PlayerState;
   onFrame: (frame: number) => void;
   onReady: (totalFrames: number, frameRate: number) => void;
+  onFailure?: () => void;
   onPlayStateChange: (playing: boolean) => void;
   handleRef: React.RefObject<LottiePlayerHandle | null>;
 }
@@ -56,6 +57,7 @@ export function LottiePlayerStage({
   state,
   onFrame,
   onReady,
+  onFailure,
   onPlayStateChange,
   handleRef,
 }: LottiePlayerStageProps) {
@@ -68,13 +70,19 @@ export function LottiePlayerStage({
     if (!lottie || !containerRef.current) return;
 
     totalFramesRef.current = 0;
-    const instance = lottie.loadAnimation({
-      container: containerRef.current,
-      renderer: "svg",
-      autoplay,
-      animationData: structuredClone(data),
-      loop: loopModeRef.current !== "once",
-    });
+    let instance: AnimationItem;
+    try {
+      instance = lottie.loadAnimation({
+        container: containerRef.current,
+        renderer: "svg",
+        autoplay,
+        animationData: structuredClone(data),
+        loop: loopModeRef.current !== "once",
+      });
+    } catch {
+      onFailure?.();
+      return;
+    }
 
     animationRef.current = instance;
 
@@ -97,6 +105,8 @@ export function LottiePlayerStage({
       onPlayStateChange(false);
     };
 
+    const handleDataFailed = () => onFailure?.();
+
     const handleLoopComplete = () => {
       if (loopModeRef.current === "pingpong") {
         const current = instance.playDirection;
@@ -109,12 +119,14 @@ export function LottiePlayerStage({
     instance.addEventListener("enterFrame", handleEnter);
     instance.addEventListener("complete", handleComplete);
     instance.addEventListener("loopComplete", handleLoopComplete);
+    instance.addEventListener("data_failed", handleDataFailed);
 
     return () => {
       instance.removeEventListener("DOMLoaded", handleDomLoaded);
       instance.removeEventListener("enterFrame", handleEnter);
       instance.removeEventListener("complete", handleComplete);
       instance.removeEventListener("loopComplete", handleLoopComplete);
+      instance.removeEventListener("data_failed", handleDataFailed);
       instance.destroy();
       animationRef.current = null;
     };
@@ -124,6 +136,7 @@ export function LottiePlayerStage({
     autoplay,
     onFrame,
     onReady,
+    onFailure,
     onPlayStateChange,
   ]);
 

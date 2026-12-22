@@ -14,6 +14,7 @@ import {
 import { PlayerControlsSection } from "@/components/player/PlayerControlsSection";
 import type { PlayerState } from "@/components/player/types";
 import type { LottieJson } from "@/lib/lottie-analyzer";
+import { trackViewerAnalyticsEvent } from "@/lib/analytics-events";
 import { isLottieJson } from "@/lib/lottie-file";
 import { pulseSample } from "@/content/pulse-sample";
 
@@ -30,6 +31,9 @@ type AnimationFile = {
   fileName: string;
   fileSizeBytes: number;
 };
+
+type FileInputMethod = "file_picker" | "drag_drop";
+type FileSource = FileInputMethod | "sample";
 
 export default function Home() {
   const t = useTranslations("home");
@@ -49,6 +53,9 @@ export default function Home() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fileReaderRef = useRef<FileReader | null>(null);
   const playerHandleRef = useRef<LottiePlayerHandle | null>(null);
+  const fileSourceRef = useRef<FileSource>("sample");
+  const previewRenderedTrackedRef = useRef(false);
+  const previewFailedTrackedRef = useRef(false);
 
   useEffect(() => {
     const loadLottie = async () => {
@@ -64,32 +71,45 @@ export default function Home() {
     return () => fileReaderRef.current?.abort();
   }, []);
 
-  const openFile = (selected: AnimationFile) => {
+  const openFile = (selected: AnimationFile, source: FileSource = "sample") => {
+    fileSourceRef.current = source;
+    previewRenderedTrackedRef.current = false;
+    previewFailedTrackedRef.current = false;
     setFile(selected);
     setPlayerState(DEFAULT_PLAYER_STATE);
     setCurrentFrame(0);
     setFrameCount(null);
     setIsPlaying(false);
+    if (source !== "sample") {
+      trackViewerAnalyticsEvent("lottie_file_opened", { input_method: source });
+    }
   };
 
-  const loadFile = (file: File) => {
+  const loadFile = (file: File, source: FileInputMethod) => {
     setFileError(null);
     fileReaderRef.current?.abort();
     const reader = new FileReader();
     fileReaderRef.current = reader;
     reader.onload = () => {
+      let parsedData: unknown;
       try {
-        const parsedData: unknown = JSON.parse(String(reader.result));
-        if (!isLottieJson(parsedData)) {
-          setFileError(t("invalidFile"));
-          return;
-        }
-        openFile({ data: parsedData, fileName: file.name, fileSizeBytes: file.size });
+        parsedData = JSON.parse(String(reader.result));
       } catch {
+        trackViewerAnalyticsEvent("preview_failed", { failure_reason: "invalid_json", input_method: source });
         setFileError(t("invalidFile"));
+        return;
       }
+      if (!isLottieJson(parsedData)) {
+        trackViewerAnalyticsEvent("preview_failed", { failure_reason: "invalid_lottie", input_method: source });
+        setFileError(t("invalidFile"));
+        return;
+      }
+      openFile({ data: parsedData, fileName: file.name, fileSizeBytes: file.size }, source);
     };
-    reader.onerror = () => setFileError(t("readError"));
+    reader.onerror = () => {
+      trackViewerAnalyticsEvent("preview_failed", { failure_reason: "file_read", input_method: source });
+      setFileError(t("readError"));
+    };
     reader.onloadend = () => {
       if (fileReaderRef.current === reader) fileReaderRef.current = null;
     };
@@ -98,14 +118,14 @@ export default function Home() {
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) loadFile(file);
+    if (file) loadFile(file, "file_picker");
     event.target.value = "";
   };
 
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     const file = event.dataTransfer.files[0];
-    if (file) loadFile(file);
+    if (file) loadFile(file, "drag_drop");
   };
 
   const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
@@ -116,7 +136,7 @@ export default function Home() {
     if (!isSample) {
       fileReaderRef.current?.abort();
       setFileError(null);
-      openFile(pulseSample);
+      openFile(pulseSample, "sample");
     } else if (isPlaying) {
       playerHandleRef.current?.pause();
     } else {
@@ -126,6 +146,19 @@ export default function Home() {
 
   const handlePlayerReady = useCallback((total: number) => {
     setFrameCount(total);
+    if (fileSourceRef.current !== "sample" && !previewRenderedTrackedRef.current) {
+      previewRenderedTrackedRef.current = true;
+      trackViewerAnalyticsEvent("preview_rendered", { input_method: fileSourceRef.current });
+    }
+  }, []);
+
+  const handlePreviewFailure = useCallback(() => {
+    if (fileSourceRef.current === "sample" || previewFailedTrackedRef.current) return;
+    previewFailedTrackedRef.current = true;
+    trackViewerAnalyticsEvent("preview_failed", {
+      failure_reason: "render_error",
+      input_method: fileSourceRef.current,
+    });
   }, []);
 
   const updatePlayerState = (partial: Partial<PlayerState>) => {
@@ -192,6 +225,7 @@ export default function Home() {
             state={playerState}
             onFrame={setCurrentFrame}
             onReady={handlePlayerReady}
+            onFailure={handlePreviewFailure}
             onPlayStateChange={setIsPlaying}
             handleRef={playerHandleRef}
           />

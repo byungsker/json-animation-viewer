@@ -19,13 +19,6 @@ function getPageReferrer(previousPathname: string | null) {
   return `${referrer.origin}${referrer.pathname}`;
 }
 
-declare global {
-  interface Window {
-    dataLayer: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  }
-}
-
 export default function GoogleAnalytics() {
   const pathname = usePathname();
   const [isProductionHost, setIsProductionHost] = useState(false);
