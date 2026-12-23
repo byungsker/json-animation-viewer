@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import HomePage from "./HomePage";
@@ -17,17 +16,17 @@ type SeoMetadataOverride = {
 
 type HomePageProps = { params: Promise<{ locale: string }> };
 
-export const dynamic = "force-dynamic";
+// Both localized home pages are public and share SEO metadata across visitors.
+export const revalidate = 300;
 
 async function readSeoOverride(path: string): Promise<SeoMetadataOverride | null> {
-  await connection();
   const endpoint = new URL("https://lab.byungsker.com/api/public/seo/");
   endpoint.searchParams.set("site", "json-animation-viewer");
   endpoint.searchParams.set("path", path);
 
   try {
     const response = await fetch(endpoint, {
-      cache: "no-store",
+      next: { revalidate: 300 },
       signal: AbortSignal.timeout(2_000),
     });
     if (!response.ok) return null;
@@ -101,7 +100,9 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
   };
 }
 
-export default async function Page() {
-  await connection();
+export default async function Page({ params }: HomePageProps) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
   return <HomePage />;
 }
